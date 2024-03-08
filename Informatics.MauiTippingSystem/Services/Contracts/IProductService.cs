@@ -1,4 +1,6 @@
-﻿namespace Informatics.MauiTippingSystem;
+﻿using Informatics.MauiTippingSystem.Models;
+
+namespace Informatics.MauiTippingSystem.Services.Contracts;
 
 public interface IProductService
 {
