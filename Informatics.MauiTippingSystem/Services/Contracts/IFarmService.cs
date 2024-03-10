@@ -1,6 +1,6 @@
 ﻿using Informatics.MauiTippingSystem.Models;
 
-namespace Informatics.MauiTippingSystem.Services.Contracts;
+namespace Informatics.MauiTippingSystem.Services;
 
 
 public interface IFarmService

@@ -11,6 +11,7 @@ public class TippingSystemContext : DbContext
     public DbSet<Reseller> Resellers { get; set; }
     public DbSet<Farm> Farms { get; set; }
     public DbSet<Product> Products { get; set; }
+    public DbSet<Tip> Tips { get; set; }
 
     public TippingSystemContext(DbContextOptions<TippingSystemContext> options) : base(options) { }
 

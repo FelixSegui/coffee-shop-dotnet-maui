@@ -22,6 +22,8 @@ public class Tip
 
     public virtual Customer Customer { get; set; }
     public virtual Farm Farm { get; set; }
+    
+    public virtual ICollection<Order> Orders { get; set; }
 
 
 }

@@ -1,6 +1,48 @@
-﻿namespace Informatics.MauiTippingSystem;
+﻿using Informatics.MauiTippingSystem.Models;
+using Informatics.MauiTippingSystem.Services.Contracts;
+using Informatics.MauiTippingSystem.Contexts;
+using Microsoft.EntityFrameworkCore;
 
-public class OrderService
+namespace Informatics.MauiTippingSystem.Services;
+public class OrderService : IOrderService
 {
-
+    private readonly TippingSystemContext _context;
+    public OrderService(TippingSystemContext context)
+    {
+        _context = context;
+    }
+  
+    public async Task<IEnumerable<Order>> GetOrdersAsync()
+    {
+        return await _context.Orders.ToListAsync();
+    }
+  
+    public async Task<Order> GetOrderAsync(int orderId)
+    {
+        var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderId == orderId);
+        return order;
+    }
+    public async Task<Order> SaveOrderAsync(Order order)
+    {
+        _context.Orders.Add(order);
+        await _context.SaveChangesAsync();
+        return order;
+    }
+    public async Task<Order> UpdateOrderAsync(Order order)
+    {
+        _context.Orders.Update(order);
+        await _context.SaveChangesAsync();
+        return order;
+    }
+    public async Task<Order> DeleteOrderAsync(int orderId)
+    {
+        var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderId == orderId);
+        if (order != null)
+        {
+            _context.Orders.Remove(order);
+            await _context.SaveChangesAsync();
+        }
+        return order;
+    }
 }
+

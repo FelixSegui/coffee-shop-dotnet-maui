@@ -1,7 +1,8 @@
 ﻿using System.Reflection;
-//using Informatics.MauiTippingSystem.Contexts;
-//using Informatics.MauiTippingSystem.Pages;
-//using Informatics.MauiTippingSystem.Services;
+using Informatics.MauiTippingSystem.Contexts;
+using Informatics.MauiTippingSystem.Services;
+using Informatics.MauiTippingSystem.Services.Contracts;
+using Informatics.MauiTippingSystem.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -23,7 +24,7 @@ public static class MauiProgram
 
 		// Add appsettings.json to configuration
 		var assembly = Assembly.GetExecutingAssembly();
-		string appsettingsFileName = "Informatics.MauiDbClient.appsettings.json";
+		string appsettingsFileName = "Informatics.MauiTippingSystem.appsettings.json";	// Is this right
 		using (var stream = assembly.GetManifestResourceStream(appsettingsFileName))
 		{
 			if (stream != null)
@@ -40,6 +41,18 @@ public static class MauiProgram
 		)
 
 		);
+
+		// Add services
+		builder.Services.AddTransient<ICustomerService, CustomerService>();
+		builder.Services.AddTransient<IFarmService, FarmService>();
+		builder.Services.AddTransient<IOrderService, OrderService>();
+		builder.Services.AddTransient<IProductService, ProductService>();
+		builder.Services.AddTransient<IResellerService, ResellerService>();
+		builder.Services.AddTransient<ITipService, TipService>();
+		builder.Services.AddTransient<OrderHistoryViewModel>();
+		builder.Services.AddTransient<ProductSelectionViewModel>();
+
+		
 
 #if DEBUG
 		builder.Logging.AddDebug();
