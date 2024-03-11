@@ -19,8 +19,8 @@
         <ShellContent ContentTemplate="{DataTemplate local:Pages.ProductSelectionPage}" />             
     </ShellSection>
         
-    <ShellSection Title="Product Selection">
-            <ShellContent ContentTemplate="{DataTemplate local:Pages.ProductSelectionPage}" />
+    <ShellSection Title="Order History">
+            <ShellContent ContentTemplate="{DataTemplate local:Pages.OrderHistoryPage}" />
     </ShellSection>
     </TabBar>
 
