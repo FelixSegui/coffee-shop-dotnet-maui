@@ -17,11 +17,18 @@ public class Order
     [Column("ResellerId")]
     public int ResellerId { get; set; }
 
+    [Column("TipAmount")]
+    public decimal TipAmount { get; set; }
+
     [ForeignKey("CustomerId")]
-    public virtual Customer Customer { get; set; }
+    public virtual required Customer Customer { get; set; }
 
     [ForeignKey("ResellerId")]
-    public virtual Reseller Reseller { get; set; }
+    public virtual required Reseller Reseller { get; set; }
+
+    [ForeignKey("ProductId")]
+     public int ProductId { get; set; }
+    public virtual required Product Product { get; set; }
 
 }
 

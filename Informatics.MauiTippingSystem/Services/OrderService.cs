@@ -2,6 +2,7 @@
 using Informatics.MauiTippingSystem.Services.Contracts;
 using Informatics.MauiTippingSystem.Contexts;
 using Microsoft.EntityFrameworkCore;
+using Informatics.MauiTippingSystem.Exceptions;
 
 namespace Informatics.MauiTippingSystem.Services;
 public class OrderService : IOrderService
@@ -14,16 +15,26 @@ public class OrderService : IOrderService
   
     public async Task<IEnumerable<Order>> GetOrdersAsync()
     {
-        return await _context.Orders.ToListAsync();
+        return await _context.Orders.AsNoTracking().ToListAsync();
     }
   
     public async Task<Order> GetOrderAsync(int orderId)
+{
+    var order = await _context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.OrderId == orderId);
+    if (order == null)
     {
-        var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderId == orderId);
-        return order;
+        throw new NotFoundException($"Order with ID {orderId} not found.");
     }
+    return order;
+}
     public async Task<Order> SaveOrderAsync(Order order)
     {
+
+        if (order.TipAmount < 0)
+        {
+            throw new ArgumentException("Tip amount cannot be negative.");
+        }
+
         _context.Orders.Add(order);
         await _context.SaveChangesAsync();
         return order;
@@ -35,14 +46,15 @@ public class OrderService : IOrderService
         return order;
     }
     public async Task<Order> DeleteOrderAsync(int orderId)
+{
+    var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderId == orderId);
+    if (order == null)
     {
-        var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderId == orderId);
-        if (order != null)
-        {
-            _context.Orders.Remove(order);
-            await _context.SaveChangesAsync();
-        }
-        return order;
+        throw new NotFoundException($"Order with ID {orderId} not found.");
     }
+    _context.Orders.Remove(order);
+    await _context.SaveChangesAsync();
+    return order;
+}
 }
 

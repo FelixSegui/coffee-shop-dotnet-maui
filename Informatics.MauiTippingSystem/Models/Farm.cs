@@ -13,13 +13,13 @@ public class Farm
 
     [Column("FarmName")]
     [MaxLength(100)]
-    public string FarmName { get; set; }
+    public required string FarmName { get; set; }
 
     [Column("FarmAddress")]
     [MaxLength(100)]
-    public string FarmAddress { get; set; }
+    public required string FarmAddress { get; set; }
 
-    public virtual ICollection<ProductFarm> FarmProducts { get; set; }
+    public virtual required ICollection<Product> Products { get; set; }
 
 }
 

@@ -1,4 +1,5 @@
 ﻿using Informatics.MauiTippingSystem.Contexts;
+using Informatics.MauiTippingSystem.Exceptions;
 using Informatics.MauiTippingSystem.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,9 +11,9 @@ public class FarmService : IFarmService
     {
         _context = context;
     }
-    
-    
-    
+
+
+
     public async Task<Farm> SaveFarmAsync(Farm farm)
     {
         _context.Farms.Add(farm);
@@ -25,10 +26,11 @@ public class FarmService : IFarmService
 
     public async Task<Farm> DeleteFarmAsync(string name)
     {
-        var farm = await _context.Farms.FindAsync(name);
+        var farm = await _context.Farms.FirstOrDefaultAsync(f => f.FarmName == name);
         if (farm == null)
         {
-            return null;
+            // Consider throwing a NotFoundException here
+            throw new NotFoundException($"Farm with name '{name}' not found.");
         }
         _context.Farms.Remove(farm);
         await _context.SaveChangesAsync();
@@ -36,12 +38,10 @@ public class FarmService : IFarmService
     }
 
 
-
     public async Task<Farm> GetFarmAsync(string name)
     {
-        return await _context.Farms.FindAsync(name);
+        return await _context.Farms.FirstOrDefaultAsync(f => f.FarmName == name);
     }
-
 
     public async Task<IEnumerable<Farm>> GetFarmsAsync()
     {
@@ -49,11 +49,27 @@ public class FarmService : IFarmService
     }
 
 
-    
+
     public async Task<Farm> UpdateFarmAsync(Farm farm)
     {
         _context.Entry(farm).State = EntityState.Modified;
         await _context.SaveChangesAsync();
         return farm;
+    }
+
+    public async Task<decimal> CalculateTotalTipsForFarmAsync(int farmId)
+    {
+        try
+        {
+            var totalTips = await _context.Orders
+                .Where(o => o.Product.FarmId == farmId)
+                .SumAsync(o => o.TipAmount);
+
+            return totalTips;
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("An error occurred while calculating the total tips for the farm.", ex);
+        }
     }
 }

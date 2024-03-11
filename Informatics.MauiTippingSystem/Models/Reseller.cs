@@ -7,18 +7,18 @@ namespace Informatics.MauiTippingSystem.Models;
 public class Reseller
 {
 
-[Key]
-[Column("ResellerID")]
-public int ResellerId { get; set; }
+        [Key]
+        [Column("ResellerID")]
+        public int ResellerId { get; set; }
 
-[Column("ResellerName")]
-[MaxLength(100)]
-public string ResellerName { get; set; }
+        [Column("ResellerName")]
+        [MaxLength(100)]
+        public required string ResellerName { get; set; }
 
-[Column("ResellerAddress")]
-[MaxLength(200)]
-public string ResellerAddress { get; set; }
+        [Column("ResellerAddress")]
+        [MaxLength(200)]
+        public required string ResellerAddress { get; set; }
 
-        public virtual ICollection<Order> Orders { get; set; }
+        public virtual ICollection<Order>? Orders { get; set; }
 
 }

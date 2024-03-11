@@ -13,13 +13,14 @@ public class Customer
 
     [Column("CustomerName")]
     [MaxLength(100)]
-    public string CustomerName { get; set; }
+    public required string CustomerName { get; set; }
 
     [Column("CustomerEmail")]
     [MaxLength(100)]
-    public string CustomerEmail { get; set; }
+    [EmailAddress(ErrorMessage = "Invalid Email Address")]
+    public required string CustomerEmail { get; set; }
 
-        public virtual ICollection<Order> Orders { get; set; }
+        public virtual ICollection<Order> Orders { get; set; } = new HashSet<Order>();
 
 
 }
