@@ -13,7 +13,7 @@ public int ProductId { get; set; }
 
 [Column("ProductName")]
 [MaxLength(100)]
-public string ProductName { get; set; }
+public required string ProductName { get; set; }
 
 [Column("ProductPrice")]
 public Decimal ProductPrice { get; set; }
