@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Informatics.MauiTippingSystem.Pages.OrderHistoryPage"
+             Title="Order History">
+
+   <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- List of Orders -->
+        <ListView x:Name="orderListView"
+                  Grid.Column="0"
+                  ItemsSource="{Binding Orders}"
+                  SelectedItem="{Binding SelectedOrder}"
+                  HasUnevenRows="true">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <TextCell Text="{Binding OrderName}" />
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Order Details and Tip Section -->
+        <StackLayout Grid.Column="1" Padding="10">
+            <Label Text="Order Details" FontSize="Large" HorizontalOptions="Center" />
+            <Label Text="{Binding SelectedOrder.Description}" />
+            <Entry Placeholder="Enter Tip Amount" Keyboard="Numeric" x:Name="tipEntry" />
+            <Button Text="Add Tip" Clicked="OnAddTipClicked" />
+        </StackLayout>
+    </Grid>
+
+</ContentPage>

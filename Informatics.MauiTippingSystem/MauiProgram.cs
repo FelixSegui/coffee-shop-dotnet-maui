@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using Informatics.MauiTippingSystem.Contexts;
+using Informatics.MauiTippingSystem.Pages;
 using Informatics.MauiTippingSystem.Services;
 using Informatics.MauiTippingSystem.Services.Contracts;
 using Informatics.MauiTippingSystem.ViewModels;
@@ -51,6 +52,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<ITipService, TipService>();
 		builder.Services.AddTransient<OrderHistoryViewModel>();
 		builder.Services.AddTransient<ProductSelectionViewModel>();
+		builder.Services.AddSingleton<OrderHistoryPage>();
+		builder.Services.AddSingleton<ProductSelectionPage>();
 
 		
 

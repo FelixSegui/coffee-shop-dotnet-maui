@@ -7,6 +7,27 @@
     Shell.FlyoutBehavior="Disabled"
     Title="Informatics.MauiTippingSystem">
 
+<TabBar>
+    <ShellSection Title="Home">
+        <ShellContent
+            Title="Home"
+            ContentTemplate="{DataTemplate local:MainPage}"
+            Route="MainPage" />
+    </ShellSection>
+
+    <ShellSection Title="Product Selection">
+        <ShellContent ContentTemplate="{DataTemplate local:Pages.ProductSelectionPage}" />             
+    </ShellSection>
+        
+    <ShellSection Title="Product Selection">
+            <ShellContent ContentTemplate="{DataTemplate local:Pages.ProductSelectionPage}" />
+    </ShellSection>
+    </TabBar>
+
+                   
+
+
+
     <ShellContent
         Title="Home"
         ContentTemplate="{DataTemplate local:MainPage}"
