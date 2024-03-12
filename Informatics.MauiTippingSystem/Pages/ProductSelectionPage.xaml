@@ -4,30 +4,23 @@
              x:Class="Informatics.MauiTippingSystem.Pages.ProductSelectionPage"
              Title="Product Selection">
  
- <Grid Padding="10">
+    <Grid Padding="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
         <!-- Left Section: Product List -->
-        <CollectionView x:Name="ProductListView"
+        <CollectionView Grid.Row="0"
                         SelectionMode="Single"
                         ItemsSource="{Binding Products}"
-                        SelectionChanged="ProductListView_SelectionChanged">
+                        SelectedItem="{Binding SelectedProduct}">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <StackLayout Padding="5">
-                        <Label Text="{Binding Name}" />
-                    </StackLayout>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-
-        <!-- Right Section: Order List -->
-        <CollectionView Grid.Column="1"
-                        x:Name="OrderListView"
-                        ItemsSource="{Binding SelectedProducts}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <StackLayout Padding="5">
-                        <Label Text="{Binding Name}" />
-                        <!-- You can add additional UI elements for quantity adjustments or removal here -->
+                        <!-- Assuming Product has a property named 'Name' -->
+                        <Label Text="{Binding Name}" FontAttributes="Bold"/>
+                        <!-- Add other product details as needed -->
                     </StackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
@@ -36,9 +29,8 @@
         <!-- Execute Order Button -->
         <Button Grid.Row="1"
                 Text="Execute Order"
-                Clicked="ExecuteOrderButton_Clicked"
+                Command="{Binding ExecuteOrderCommand}"
                 HorizontalOptions="Center"
-                VerticalOptions="CenterAndExpand" />
+                VerticalOptions="Center" />
     </Grid>
-
 </ContentPage>

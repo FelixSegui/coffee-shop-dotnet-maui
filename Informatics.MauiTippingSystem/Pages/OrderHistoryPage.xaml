@@ -11,25 +11,41 @@
         </Grid.ColumnDefinitions>
 
         <!-- List of Orders -->
-        <ListView Grid.Column="0"
-                  ItemsSource="{Binding Orders}"
-                  SelectedItem="{Binding SelectedOrder}"
-                  SelectionMode="Single"
-                  SelectionChangedCommand="{Binding OrderSelectedCommand}">
-            <ListView.ItemTemplate>
+        <CollectionView x:Name="OrdersList"
+                        ItemsSource="{Binding Orders}"
+                        SelectionMode="Single"
+                        VerticalOptions="FillAndExpand"
+                        ItemsUpdatingScrollMode="KeepItemsInView"
+                        Grid.Column="0">
+            <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <TextCell Text="{Binding OrderName}"
-                              Detail="{Binding OrderDate, StringFormat='{0:MM/dd/yyyy}'}" />
+                    <Grid Padding="10" RowDefinitions="Auto,Auto,Auto">
+                        <!-- Order Id -->
+                        <Label Grid.Row="0"
+                               Text="{Binding OrderId}"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Start" />
+
+                        <!-- Tip Amount -->
+                        <Label Grid.Row="1"
+                               Text="{Binding TipAmount, StringFormat='Tip: {0:C}'}"
+                               HorizontalOptions="Start" />
+
+                        <!-- Product Name (assuming Product is a navigation property in Order) -->
+                        <Label Grid.Row="2"
+                               Text="{Binding Product.Name}"
+                               HorizontalOptions="Start" />
+                    </Grid>
                 </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
 
         <!-- Order Details and Tip Section -->
         <StackLayout Grid.Column="1" Padding="10">
             <Label Text="Order Details" FontSize="Large" HorizontalOptions="Center" />
-            <!-- Assuming you want to display some basic order info -->
-            <Label Text="{Binding SelectedOrder.OrderName}" FontAttributes="Bold"/>
-            <Label Text="{Binding SelectedOrder.OrderDate, StringFormat='Date: {0:MM/dd/yyyy}'}"/>
+            <!-- Assuming SelectedOrder is a property in your ViewModel -->
+            <Label Text="{Binding SelectedOrder.Product.Name}" FontAttributes="Bold"/>
+            <Label Text="{Binding SelectedOrder.TipAmount, StringFormat='Tip: {0:C}'}"/>
             <Entry Placeholder="Enter Tip Amount" 
                    Text="{Binding TipAmount}"
                    Keyboard="Numeric" />
