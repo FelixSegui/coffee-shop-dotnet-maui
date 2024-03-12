@@ -8,7 +8,7 @@ public class Reseller
 {
 
         [Key]
-        [Column("ResellerID")]
+        [Column("ResellerId")]
         public int ResellerId { get; set; }
 
         [Column("ResellerName")]

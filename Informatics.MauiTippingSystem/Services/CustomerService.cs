@@ -26,7 +26,7 @@ public class CustomerService : ICustomerService
         var customer = await _context.Customers.FindAsync(customerId);
         if (customer == null)
         {
-            throw new NotFoundException($"Customer with ID {customerId} not found.");
+            throw new NotFoundException($"Customer with Id {customerId} not found.");
         }
         return customer;
     }
@@ -50,7 +50,7 @@ public class CustomerService : ICustomerService
         var customer = await _context.Customers.FindAsync(customerId);
         if (customer == null)
         {
-            throw new NotFoundException($"Customer with ID {customerId} not found.");
+            throw new NotFoundException($"Customer with Id {customerId} not found.");
         }
         _context.Customers.Remove(customer);
         await _context.SaveChangesAsync();

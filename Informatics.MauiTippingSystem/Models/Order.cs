@@ -8,7 +8,7 @@ public class Order
 {
 
     [Key]
-    [Column("OrderID")]
+    [Column("OrderId")]
     public int OrderId { get; set; }
 
     [Column("CustomerId")]

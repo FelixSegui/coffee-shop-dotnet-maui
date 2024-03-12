@@ -37,7 +37,7 @@ public static class MauiProgram
 		// Add DbContext to services
 		builder.Services.AddDbContext<TippingSystemContext>(options =>
 		options.UseSqlServer(
-		builder.Configuration.GetConnectionString("Server=YOUR_SQL_SERVER;Database=TippingSystem;Integrated Security=True;")
+		builder.Configuration.GetConnectionString("TippingSystemDatabase")
 
 		)
 

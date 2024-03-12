@@ -8,7 +8,7 @@ public class Farm
 {
 
  [Key]
-    [Column("FarmID")]
+    [Column("FarmId")]
     public int FarmId { get; set; }
 
     [Column("FarmName")]

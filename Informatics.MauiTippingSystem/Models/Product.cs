@@ -8,7 +8,7 @@ public class Product
 {
 
     [Key]
-    [Column("ProductID")]
+    [Column("ProductId")]
     public int ProductId { get; set; }
 
     [Column("ProductName")]
@@ -22,7 +22,7 @@ public class Product
     [MaxLength(500)]
     public string ProductInfo { get; set; }
 
-    [Column("FarmID")]
+    [Column("FarmdId")]
     public int FarmId { get; set; }
 
     public virtual required Farm Farm { get; set; }

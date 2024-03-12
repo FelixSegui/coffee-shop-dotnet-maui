@@ -30,7 +30,7 @@ public class ResellerService : IResellerService
         var reseller = await _context.Resellers.FindAsync(resellerId);
         if (reseller == null)
         {
-            throw new NotFoundException($"Reseller with ID {resellerId} not found.");
+            throw new NotFoundException($"Reseller with Id {resellerId} not found.");
 
         }
         _context.Resellers.Remove(reseller);
@@ -44,7 +44,7 @@ public class ResellerService : IResellerService
         var reseller = await _context.Resellers.FindAsync(resellerId);
         if (reseller == null)
         {
-            throw new NotFoundException($"Reseller with ID {resellerId} not found.");
+            throw new NotFoundException($"Reseller with Id {resellerId} not found.");
         }
         return reseller;
     }

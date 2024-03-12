@@ -48,7 +48,7 @@ public async Task<Product> GetProductAsync(int productId)
     var product = await _context.Products.FindAsync(productId);
     if (product == null)
     {
-        throw new NotFoundException($"Product with ID {productId} not found.");
+        throw new NotFoundException($"Product with Id {productId} not found.");
     }
     return product;
 }

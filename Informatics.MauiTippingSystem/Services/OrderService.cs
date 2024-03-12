@@ -23,7 +23,7 @@ public class OrderService : IOrderService
     var order = await _context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.OrderId == orderId);
     if (order == null)
     {
-        throw new NotFoundException($"Order with ID {orderId} not found.");
+        throw new NotFoundException($"Order with Id {orderId} not found.");
     }
     return order;
 }
@@ -50,7 +50,7 @@ public class OrderService : IOrderService
     var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderId == orderId);
     if (order == null)
     {
-        throw new NotFoundException($"Order with ID {orderId} not found.");
+        throw new NotFoundException($"Order with Id {orderId} not found.");
     }
     _context.Orders.Remove(order);
     await _context.SaveChangesAsync();
