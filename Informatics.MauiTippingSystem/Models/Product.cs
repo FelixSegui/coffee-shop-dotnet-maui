@@ -22,7 +22,7 @@ public class Product
     [MaxLength(500)]
     public string ProductInfo { get; set; }
 
-    [Column("FarmdId")]
+    [Column("FarmId")]
     public int FarmId { get; set; }
 
     public virtual required Farm Farm { get; set; }

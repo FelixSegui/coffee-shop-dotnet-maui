@@ -56,4 +56,15 @@ public class CustomerService : ICustomerService
         await _context.SaveChangesAsync();
         return customer;
     }
+
+    public async Task<List<Customer>> ShowAllCustomersAsync()
+    {
+        await Task.Delay(100); 
+        return await _context.Customers.ToListAsync();   
+    }
+
+
+
+
+
 }

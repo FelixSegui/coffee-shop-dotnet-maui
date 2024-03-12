@@ -1,5 +1,7 @@
 ﻿using Informatics.MauiTippingSystem.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+
 
 namespace Informatics.MauiTippingSystem.Contexts;
 
@@ -15,5 +17,18 @@ public class TippingSystemContext : DbContext
     public TippingSystemContext(DbContextOptions<TippingSystemContext> options) : base(options) { }
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
