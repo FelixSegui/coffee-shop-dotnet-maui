@@ -9,4 +9,21 @@ public interface IOrderService
     Task<Order> SaveOrderAsync(Order order);
     Task<Order> UpdateOrderAsync(Order order);
     Task<Order> DeleteOrderAsync(int orderId);
+
+
+    public interface IOrderService
+{
+    Task CreateOrderAsync(Order order);
+    // Other service methods...
+}
+
+public class OrderService : IOrderService
+{
+    public async Task CreateOrderAsync(Order order)
+    {
+        // Implementation to save the order to the database
+    }
+    // Other service methods...
+}
+
 }

@@ -17,7 +17,8 @@ public partial class ProductSelectionPage : ContentPage
         if (selectedProduct != null)
         {
             var viewModel = BindingContext as ProductSelectionViewModel;
-            viewModel?.ProductSelectedCommand.Execute(selectedProduct);
+        viewModel?.AddProductCommand.Execute(selectedProduct);
+        ((CollectionView)sender).SelectedItem = null;
         }
     }
 

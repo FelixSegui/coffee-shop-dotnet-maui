@@ -8,35 +8,68 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="2*" />
         </Grid.RowDefinitions>
 
-        <!-- Left Section: Product List -->
-        <CollectionView x:Name="ProductsList"
-                        ItemsSource="{Binding Products}"
-                        SelectionMode="Single"
-                        VerticalOptions="FillAndExpand"
-                        ItemsUpdatingScrollMode="KeepItemsInView"
-                        Grid.Column="0" SelectionChanged="OnProductSelected">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <StackLayout Padding="5">
-                        <!-- Binding to 'ProductName' -->
-                        <Label Text="{Binding ProductName}" FontAttributes="Bold"/>
+        <!-- Framed CollectionView for Product List -->
+        <Frame Grid.Row="0" Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
+            <CollectionView x:Name="ProductsList" ItemsSource="{Binding Products}" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <StackLayout Padding="5">
+                            <StackLayout.GestureRecognizers>
+                                <TapGestureRecognizer NumberOfTapsRequired="2" 
+                                                      Command="{Binding Path=BindingContext.AddProductCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}" 
+                                                      CommandParameter="{Binding .}"/>
+                            </StackLayout.GestureRecognizers>
+                            <Label Text="{Binding ProductName}" FontSize="Medium" FontAttributes="Bold"/>
+                            <Label Text="{Binding ProductPrice, StringFormat='Price: {0:C}'}"/>
+                            <Label Text="{Binding ProductInfo}" MaxLines="2"/>
+                        </StackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Frame>
 
-                        <!-- Example of displaying other product details -->
-                        <Label Text="{Binding ProductPrice, StringFormat='Price: {0:C}'}"/>
-                        <Label Text="{Binding ProductInfo}" MaxLines="3"/>
+        <StackLayout>
+    <!-- Existing UI elements... -->
 
-                    </StackLayout>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+    <Picker Title="Select Customer"
+            ItemsSource="{Binding Customers}"
+            SelectedItem="{Binding SelectedCustomer}"
+            ItemDisplayBinding="{Binding CustomerName}"
+            Margin="10" />
+
+    <Picker Title="Select Reseller"
+            ItemsSource="{Binding Resellers}"
+            SelectedItem="{Binding SelectedReseller}"
+            ItemDisplayBinding="{Binding ResellerName}"
+            Margin="10" />
+
+    <!-- Continue with your product selection UI... -->
+</StackLayout>
+
 
         <!-- Execute Order Button -->
-        <Button Grid.Row="1"
-                Text="Execute Order"
-                Command="{Binding ExecuteOrderCommand}"
-                HorizontalOptions="Center"
-                VerticalOptions="Center" />
+        <Button Grid.Row="1" Text="Execute Order" Command="{Binding ExecuteOrderCommand}" HorizontalOptions="Center" VerticalOptions="Center" Margin="5"/>
+
+        <!-- Framed CollectionView for Selected Products ("Order to Be") -->
+        <Frame Grid.Row="2" Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
+            <CollectionView x:Name="SelectedProductsList" ItemsSource="{Binding SelectedProducts}" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <StackLayout Padding="5">
+                            <StackLayout.GestureRecognizers>
+                                <TapGestureRecognizer NumberOfTapsRequired="2" 
+                                                      Command="{Binding Path=BindingContext.RemoveProductCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}" 
+                                                      CommandParameter="{Binding .}"/>
+                            </StackLayout.GestureRecognizers>
+                            <Label Text="{Binding ProductName}" FontSize="Large" FontAttributes="Bold"/>
+                            <Label Text="{Binding ProductPrice, StringFormat='Price: {0:C}'}" FontSize="Small"/>
+                        </StackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Frame>
     </Grid>
 </ContentPage>
