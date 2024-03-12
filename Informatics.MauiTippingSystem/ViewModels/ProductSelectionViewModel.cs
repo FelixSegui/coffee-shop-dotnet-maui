@@ -1,30 +1,28 @@
-﻿using System;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Informatics.MauiTippingSystem.Models;
-using Informatics.MauiTippingSystem.Services;
 using Informatics.MauiTippingSystem.Services.Contracts;
-
 
 namespace Informatics.MauiTippingSystem.ViewModels
 {
     public class ProductSelectionViewModel : ViewModelBase
     {
         private readonly IProductService _productService;
-
-        public ObservableCollection<Product> Products { get; private set; }
+        public ObservableCollection<Product> Products { get; } = new ObservableCollection<Product>();
         public ICommand RefreshCommand { get; }
-        public ICommand OpenProductDetailsCommand { get; }
-        public ICommand AddToOrderCommand { get; }
+        public ICommand ProductSelectedCommand { get; }
+        public ICommand ExecuteOrderCommand { get; }
+
 
         public ProductSelectionViewModel(IProductService productService)
         {
             _productService = productService;
-            Products = new ObservableCollection<Product>();
             RefreshCommand = new Command(async () => await LoadProductsAsync());
-            OpenProductDetailsCommand = new Command<int>(OpenProductDetails);
-            AddToOrderCommand = new Command<Product>(OpenAddToOrder);
+            ProductSelectedCommand = new Command<Product>(ExecuteProductSelected);
+            ExecuteOrderCommand = new Command(ExecuteOrder);
+
+            // Initial load
             LoadProductsAsync();
         }
 
@@ -41,28 +39,26 @@ namespace Informatics.MauiTippingSystem.ViewModels
             }
             catch (Exception ex)
             {
-                // Handle or log the exception
+                // Implement proper error handling
                 Console.WriteLine($"Error loading products: {ex.Message}");
             }
         }
 
-        private void OpenAddToOrder(Product product)
+        private void ExecuteProductSelected(Product selectedProduct)
         {
-            if (product != null)
-            {
-                // Implement logic to add the selected product to the order
-                Console.WriteLine($"Product added to order: {product.ProductName}");
-            }
+            // Logic for when a product is selected
+            // This could involve updating some properties in the ViewModel
+            // to reflect the current selection, or navigating to a product detail page
         }
 
-        private void OpenProductDetails(int productId)
+        private void ExecuteOrder()
         {
-            var product = Products.FirstOrDefault(p => p.ProductId == productId);
-            if (product != null)
-            {
-                // Implement logic to open the product details page
-                Console.WriteLine($"Product details opened: {product.ProductName}");
-            }
+            // Logic to execute or finalize the order
+            // This could involve collecting selected products, calculating the total,
+            // and navigating to an order summary or confirmation page
         }
+
+
+        // Add any additional logic for product selection and order creation as needed
     }
 }

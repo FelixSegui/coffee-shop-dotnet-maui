@@ -1,4 +1,5 @@
 ﻿using Informatics.MauiTippingSystem.Contexts;
+using Informatics.MauiTippingSystem.Exceptions;
 using Informatics.MauiTippingSystem.Models;
 using Informatics.MauiTippingSystem.Services.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +31,9 @@ public class ProductService : IProductService
         var product = await _context.Products.FindAsync(ProductId);
         if (product == null)
         {
-            return null;
+
+            throw new NotFoundException("Product not found");
+       
         }
 
         _context.Products.Remove(product);
@@ -40,11 +43,15 @@ public class ProductService : IProductService
     }
 
 
-
-    public async Task<Product> GetProductAsync(int productId)
+public async Task<Product> GetProductAsync(int productId)
+{
+    var product = await _context.Products.FindAsync(productId);
+    if (product == null)
     {
-        return await _context.Products.FindAsync(productId);
+        throw new NotFoundException($"Product with ID {productId} not found.");
     }
+    return product;
+}
 
 
 

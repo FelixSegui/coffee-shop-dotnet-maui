@@ -4,21 +4,22 @@
              x:Class="Informatics.MauiTippingSystem.Pages.OrderHistoryPage"
              Title="Order History">
 
-   <Grid>
+    <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="2*" />
         </Grid.ColumnDefinitions>
 
         <!-- List of Orders -->
-        <ListView x:Name="orderListView"
-                  Grid.Column="0"
+        <ListView Grid.Column="0"
                   ItemsSource="{Binding Orders}"
                   SelectedItem="{Binding SelectedOrder}"
-                  HasUnevenRows="true">
+                  SelectionMode="Single"
+                  SelectionChangedCommand="{Binding OrderSelectedCommand}">
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <TextCell Text="{Binding OrderName}" />
+                    <TextCell Text="{Binding OrderName}"
+                              Detail="{Binding OrderDate, StringFormat='{0:MM/dd/yyyy}'}" />
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
@@ -26,10 +27,13 @@
         <!-- Order Details and Tip Section -->
         <StackLayout Grid.Column="1" Padding="10">
             <Label Text="Order Details" FontSize="Large" HorizontalOptions="Center" />
-            <Label Text="{Binding SelectedOrder.Description}" />
-            <Entry Placeholder="Enter Tip Amount" Keyboard="Numeric" x:Name="tipEntry" />
-            <Button Text="Add Tip" Clicked="OnAddTipClicked" />
+            <!-- Assuming you want to display some basic order info -->
+            <Label Text="{Binding SelectedOrder.OrderName}" FontAttributes="Bold"/>
+            <Label Text="{Binding SelectedOrder.OrderDate, StringFormat='Date: {0:MM/dd/yyyy}'}"/>
+            <Entry Placeholder="Enter Tip Amount" 
+                   Text="{Binding TipAmount}"
+                   Keyboard="Numeric" />
+            <Button Text="Add Tip" Command="{Binding AddTipCommand}" />
         </StackLayout>
     </Grid>
-
 </ContentPage>
