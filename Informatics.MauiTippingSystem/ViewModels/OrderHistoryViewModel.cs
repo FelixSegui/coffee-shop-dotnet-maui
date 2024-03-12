@@ -1,50 +1,62 @@
 ﻿using System.Collections.ObjectModel;
-using System.ComponentModel;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using Informatics.MauiTippingSystem.Models;
 using Informatics.MauiTippingSystem.Services.Contracts;
 
-namespace Informatics.MauiTippingSystem.ViewModels;
-
-public class OrderHistoryViewModel : ViewModelBase
+namespace Informatics.MauiTippingSystem.ViewModels
 {
-    private readonly IOrderService _orderService;
-
-    public ObservableCollection<Order> Orders { get; private set; }
-    public ICommand RefreshCommand { get; }
-    public ICommand OpenOrderDetailsCommand { get; }
-
-    public OrderHistoryViewModel(IOrderService orderService)
+    public class OrderHistoryViewModel : ViewModelBase
     {
-        _orderService = orderService;
-        Orders = new ObservableCollection<Order>();
-        RefreshCommand = new Command(async () => await LoadOrdersAsync());
-        OpenOrderDetailsCommand = new Command<int>(OpenOrderDetails);
-        LoadOrdersAsync();
-    }
+        private readonly IOrderService _orderService;
+        
+        public ObservableCollection<Order> Orders { get; } = new ObservableCollection<Order>();
 
-    private async Task LoadOrdersAsync()
-    {
-        try
+        // ICommand properties for binding to UI actions
+        public ICommand RefreshCommand { get; }
+        public ICommand OrderSelectedCommand { get; }
+        public ICommand AddTipCommand { get; }
+        public string TipAmount { get; set; } // Implement INotifyPropertyChanged for data binding
+
+        public OrderHistoryViewModel(IOrderService orderService)
         {
-            var orders = await _orderService.GetOrdersAsync();
-            Orders.Clear();
-            foreach (var order in orders)
+            _orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
+
+            // Initialize commands
+            RefreshCommand = new Command(async () => await LoadOrdersAsync());
+            OrderSelectedCommand = new Command<Order>(ExecuteOrderSelected);
+            AddTipCommand = new Command(ExecuteAddTip);
+
+            // Trigger the initial load of orders
+            LoadOrdersAsync();
+        }
+
+        private async Task LoadOrdersAsync()
+        {
+            try
             {
-                Orders.Add(order);
+                var orders = await _orderService.GetOrdersAsync();
+                Orders.Clear();
+                foreach (var order in orders)
+                {
+                    Orders.Add(order);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Implement more robust error handling
+                Console.WriteLine($"Error loading orders: {ex.Message}");
             }
         }
-        catch (Exception ex)
+
+        private void ExecuteOrderSelected(Order selectedOrder)
         {
-            // Handle or log the exception
-            Console.WriteLine($"Error loading orders: {ex.Message}");
+            // Logic for when an order is selected from the list
+        }
+
+        private void ExecuteAddTip()
+        {
+            // Logic for adding a tip based on TipAmount to the selected order
         }
     }
-
-    private void OpenOrderDetails(int orderId)
-    {
-        // Implement logic to open the order details page
-        Console.WriteLine($"Order details opened for order: {orderId}");
-    }
-
 }
