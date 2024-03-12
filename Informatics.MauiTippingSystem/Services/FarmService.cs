@@ -61,9 +61,10 @@ public class FarmService : IFarmService
     {
         try
         {
-            var totalTips = await _context.Orders
-                .Where(o => o.Product.FarmId == farmId)
-                .SumAsync(o => o.TipAmount);
+            var totalTips = await _context.Orders.SelectMany(o => o.OrderProducts)
+
+                .Where(op => op.Product.FarmId == farmId)
+                .SumAsync(op => op.Order.TipAmount);
 
             return totalTips;
         }

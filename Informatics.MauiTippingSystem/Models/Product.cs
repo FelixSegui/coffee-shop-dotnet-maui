@@ -22,11 +22,16 @@ public class Product
     [MaxLength(500)]
     public string ProductInfo { get; set; }
 
-    [Column("FarmdId")]
+    [Column("FarmId")]
     public int FarmId { get; set; }
 
     public virtual required Farm Farm { get; set; }
 
-    public virtual ICollection<Order> Orders { get; set; } = new HashSet<Order>();
+    public virtual ICollection<OrderProduct> OrderProducts { get; set; } 
+
+    public Product()
+    {
+        OrderProducts = new HashSet<OrderProduct>();
+    }
 
 }

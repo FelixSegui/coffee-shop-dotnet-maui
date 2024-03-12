@@ -31,10 +31,7 @@
                                Text="{Binding TipAmount, StringFormat='Tip: {0:C}'}"
                                HorizontalOptions="Start" />
 
-                        <!-- Product Name (assuming Product is a navigation property in Order) -->
-                        <Label Grid.Row="2"
-                               Text="{Binding Product.Name}"
-                               HorizontalOptions="Start" />
+                       
                     </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

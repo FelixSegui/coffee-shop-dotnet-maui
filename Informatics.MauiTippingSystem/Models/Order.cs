@@ -26,9 +26,12 @@ public class Order
     [ForeignKey("ResellerId")]
     public virtual required Reseller Reseller { get; set; }
 
-    [ForeignKey("ProductId")]
-     public int ProductId { get; set; }
-    public virtual required Product Product { get; set; }
+ public virtual ICollection<OrderProduct> OrderProducts { get; set; }
+
+    public Order()
+    {
+        OrderProducts = new HashSet<OrderProduct>();
+    }
 
 }
 
