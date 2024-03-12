@@ -20,7 +20,7 @@ public class Customer
     [EmailAddress(ErrorMessage = "Invalid Email Address")]
     public required string CustomerEmail { get; set; }
 
-        public virtual ICollection<Order> Orders { get; set; } = new HashSet<Order>();
+    public virtual ICollection<Order> Orders { get; set; } = new HashSet<Order>();
 
 
 }

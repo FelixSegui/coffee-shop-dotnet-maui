@@ -9,11 +9,12 @@ namespace Informatics.MauiTippingSystem.ViewModels
     public class ProductSelectionViewModel : ViewModelBase
     {
         private readonly IProductService _productService;
-        public ObservableCollection<Product> Products { get; } = new ObservableCollection<Product>();
-        public ICommand RefreshCommand { get; }
-        public ICommand ProductSelectedCommand { get; }
-        public ICommand ExecuteOrderCommand { get; }
+        private Product _selectedProduct;
 
+        public ObservableCollection<Product> Products { get; } = new ObservableCollection<Product>();
+        public ICommand RefreshCommand { get; private set;}
+        public ICommand ProductSelectedCommand { get; private set;}
+        public ICommand ExecuteOrderCommand { get; private set;}
 
         public ProductSelectionViewModel(IProductService productService)
         {
@@ -22,8 +23,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
             ProductSelectedCommand = new Command<Product>(ExecuteProductSelected);
             ExecuteOrderCommand = new Command(ExecuteOrder);
 
-            // Initial load
-            LoadProductsAsync();
+     
         }
 
         private async Task LoadProductsAsync()
@@ -58,7 +58,18 @@ namespace Informatics.MauiTippingSystem.ViewModels
             // and navigating to an order summary or confirmation page
         }
 
-
-        // Add any additional logic for product selection and order creation as needed
+        public Product SelectedProduct
+        {
+            get => _selectedProduct;
+            set
+            {
+                if (value != _selectedProduct)
+                {
+                    _selectedProduct = value;
+                    OnPropertyChanged(nameof(SelectedProduct));
+                    // Additional logic upon product selection can be added here
+                }
+            }
+        }
     }
 }

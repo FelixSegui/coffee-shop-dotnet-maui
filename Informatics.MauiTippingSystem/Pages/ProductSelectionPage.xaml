@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Informatics.MauiTippingSystem.Pages.ProductSelectionPage"
              Title="Product Selection">
- 
+
     <Grid Padding="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
@@ -11,16 +11,22 @@
         </Grid.RowDefinitions>
 
         <!-- Left Section: Product List -->
-        <CollectionView Grid.Row="0"
-                        SelectionMode="Single"
+        <CollectionView x:Name="ProductsList"
                         ItemsSource="{Binding Products}"
-                        SelectedItem="{Binding SelectedProduct}">
+                        SelectionMode="Single"
+                        VerticalOptions="FillAndExpand"
+                        ItemsUpdatingScrollMode="KeepItemsInView"
+                        Grid.Column="0" SelectionChanged="OnProductSelected">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <StackLayout Padding="5">
-                        <!-- Assuming Product has a property named 'Name' -->
-                        <Label Text="{Binding Name}" FontAttributes="Bold"/>
-                        <!-- Add other product details as needed -->
+                        <!-- Binding to 'ProductName' -->
+                        <Label Text="{Binding ProductName}" FontAttributes="Bold"/>
+
+                        <!-- Example of displaying other product details -->
+                        <Label Text="{Binding ProductPrice, StringFormat='Price: {0:C}'}"/>
+                        <Label Text="{Binding ProductInfo}" MaxLines="3"/>
+
                     </StackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
