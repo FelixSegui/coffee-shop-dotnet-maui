@@ -13,10 +13,13 @@ namespace Informatics.MauiTippingSystem.ViewModels
         private readonly IResellerService _resellerService;
         private readonly ICustomerService _customerService;
         private readonly IOrderService _orderService;
+        private readonly IOrderProductService _orderProductService;
+        private readonly IFarmService _farmService;
 
         public ObservableCollection<Product> Products { get; } = new ObservableCollection<Product>();
         public ObservableCollection<Customer> Customers { get; } = new ObservableCollection<Customer>();
         public ObservableCollection<Reseller> Resellers { get; } = new ObservableCollection<Reseller>();
+        public ObservableCollection<Product> SelectedProducts { get; } = new ObservableCollection<Product>();
 
 
         public ICommand RefreshCommand { get; private set; }
@@ -26,10 +29,10 @@ namespace Informatics.MauiTippingSystem.ViewModels
         public ICommand RemoveProductCommand { get; private set; }
 
 
-        public ObservableCollection<Product> SelectedProducts { get; } = new ObservableCollection<Product>();
 
         private Customer _selectedCustomer;
         private Reseller _selectedReseller;
+
 
         public Customer SelectedCustomer
         {
@@ -83,12 +86,14 @@ namespace Informatics.MauiTippingSystem.ViewModels
 
 
 
-        public ProductSelectionViewModel(IProductService productService, IOrderService orderService, ICustomerService customerService, IResellerService resellerService)
+        public ProductSelectionViewModel(IProductService productService, IOrderService orderService, ICustomerService customerService, IResellerService resellerService, IFarmService farmService, IOrderProductService orderProductService)
         {
             _productService = productService ?? throw new ArgumentNullException(nameof(productService));
             _orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
             _customerService = customerService ?? throw new ArgumentNullException(nameof(customerService));
             _resellerService = resellerService ?? throw new ArgumentNullException(nameof(resellerService));
+            _farmService = farmService ?? throw new ArgumentNullException(nameof(farmService));
+            _orderProductService = orderProductService ?? throw new ArgumentNullException(nameof(orderProductService));
 
             RefreshCommand = new Command(async () =>
 {
@@ -160,44 +165,40 @@ namespace Informatics.MauiTippingSystem.ViewModels
         {
             if (SelectedCustomer == null || SelectedReseller == null || SelectedProducts.Count == 0)
             {
-            // Create an error message
-
-
+                MessagingCenter.Send(this, "ShowErrorMessage", "Please select a customer, a reseller, and at least one product.");
                 return;
             }
+            var newOrder = new Order
+            {
+                Customer = SelectedCustomer,
+                Reseller = SelectedReseller,
+                CustomerId = SelectedCustomer.CustomerId,
+                ResellerId = SelectedReseller.ResellerId,
+                TipAmount = null,
+            };
 
             try
             {
-                var newOrder = new Order
-                {
-                    Customer = SelectedCustomer,
-                    Reseller = SelectedReseller,
-                    //TipAmount = CalculateTipAmount(SelectedProducts), // Assuming you have a method to calculate the total tip
-                };
-
-                // Create new orderProducts for each selected product
-                foreach (var product in SelectedProducts)
-                {
-                    var orderProduct = new OrderProduct
-                    {
-                        Order = newOrder,
-                        Product = product,
-                    };
-                    newOrder.OrderProducts.Add(orderProduct);
-                }
-
-                await _orderService.SaveOrderAsync(newOrder); // Ensure this method exists and is implemented to handle saving orders
-
-                // Clear selections and show a success message
-                ClearSelections();
-                //ShowSuccessMessage("Order executed successfully.");
+                await _orderService.SaveOrderAsync(newOrder);
             }
             catch (Exception ex)
             {
-                // Handle exceptions
-                //ShowErrorMessage($"Failed to execute the order: {ex.Message}");
+                Console.WriteLine($"An error occurred: {ex.Message}");
+                // If using Visual Studio, you can break here to inspect the exception
             }
+
+            foreach (var product in SelectedProducts)
+            {
+                var orderProduct = new OrderProduct
+                {
+                    Order = newOrder,
+                    Product = product,
+                };
+                newOrder.OrderProducts.Add(orderProduct);
+            }
+
         }
+
     }
 }
 

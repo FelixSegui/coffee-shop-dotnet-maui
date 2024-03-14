@@ -12,25 +12,24 @@ public class OrderService : IOrderService
     {
         _context = context;
     }
-  
+
     public async Task<IEnumerable<Order>> GetOrdersAsync()
     {
         return await _context.Orders.AsNoTracking().ToListAsync();
     }
-  
+
     public async Task<Order> GetOrderAsync(int orderId)
-{
-    var order = await _context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.OrderId == orderId);
-    if (order == null)
     {
-        throw new NotFoundException($"Order with Id {orderId} not found.");
+        var order = await _context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.OrderId == orderId);
+        if (order == null)
+        {
+            throw new NotFoundException($"Order with Id {orderId} not found.");
+        }
+        return order;
     }
-    return order;
-}
     public async Task<Order> SaveOrderAsync(Order order)
     {
-
-        if (order.TipAmount < 0)
+        if (order.TipAmount.HasValue && order.TipAmount.Value < 0)
         {
             throw new ArgumentException("Tip amount cannot be negative.");
         }
@@ -39,6 +38,8 @@ public class OrderService : IOrderService
         await _context.SaveChangesAsync();
         return order;
     }
+
+
     public async Task<Order> UpdateOrderAsync(Order order)
     {
         _context.Orders.Update(order);
@@ -46,15 +47,15 @@ public class OrderService : IOrderService
         return order;
     }
     public async Task<Order> DeleteOrderAsync(int orderId)
-{
-    var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderId == orderId);
-    if (order == null)
     {
-        throw new NotFoundException($"Order with Id {orderId} not found.");
+        var order = await _context.Orders.FirstOrDefaultAsync(o => o.OrderId == orderId);
+        if (order == null)
+        {
+            throw new NotFoundException($"Order with Id {orderId} not found.");
+        }
+        _context.Orders.Remove(order);
+        await _context.SaveChangesAsync();
+        return order;
     }
-    _context.Orders.Remove(order);
-    await _context.SaveChangesAsync();
-    return order;
-}
 }
 

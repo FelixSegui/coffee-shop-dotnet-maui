@@ -5,11 +5,23 @@ namespace Informatics.MauiTippingSystem.Pages;
 
 public partial class ProductSelectionPage : ContentPage
 {
-    public ProductSelectionPage(ProductSelectionViewModel viewModel)
+public ProductSelectionPage(ProductSelectionViewModel viewModel)
+{
+    InitializeComponent();
+    BindingContext = viewModel;
+
+    MessagingCenter.Subscribe<object, string>(this, "ShowErrorMessage", (sender, arg) =>
     {
-        InitializeComponent();
-        BindingContext = viewModel;
-    }
+        DisplayAlert("Error", arg, "OK");
+    });
+}
+
+protected override void OnDisappearing()
+{
+    base.OnDisappearing();
+    MessagingCenter.Unsubscribe<object, string>(this, "ShowErrorMessage");
+}
+
 
     private void OnProductSelected(object sender, SelectionChangedEventArgs e)
     {

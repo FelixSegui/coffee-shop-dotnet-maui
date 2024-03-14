@@ -61,10 +61,10 @@ public class FarmService : IFarmService
     {
         try
         {
-            var totalTips = await _context.Orders.SelectMany(o => o.OrderProducts)
-
+            var totalTips = await _context.Orders
+                .SelectMany(o => o.OrderProducts)
                 .Where(op => op.Product.FarmId == farmId)
-                .SumAsync(op => op.Order.TipAmount);
+                .SumAsync(op => op.Order.TipAmount ?? 0); // Coalesce null to 0
 
             return totalTips;
         }
@@ -73,4 +73,5 @@ public class FarmService : IFarmService
             throw new Exception("An error occurred while calculating the total tips for the farm.", ex);
         }
     }
+
 }
