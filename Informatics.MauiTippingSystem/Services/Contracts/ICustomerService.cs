@@ -1,5 +1,6 @@
 ﻿using Informatics.MauiTippingSystem.Models;
 
+
 namespace Informatics.MauiTippingSystem.Services;
 
 public interface ICustomerService

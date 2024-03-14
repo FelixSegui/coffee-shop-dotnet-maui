@@ -1,11 +1,20 @@
-﻿namespace Informatics.MauiTippingSystem;
+﻿using Informatics.MauiTippingSystem.ViewModels;
+using Informatics.MauiTippingSystem.Services;
+using Microsoft.Extensions.DependencyInjection;
 
-public partial class App : Application
+namespace Informatics.MauiTippingSystem
 {
-	public App()
-	{
-		InitializeComponent();
+    public partial class App : Application
+    {
 
-		MainPage = new AppShell();
-	}
+
+        public App()
+        {
+            InitializeComponent();
+
+            MainPage = new AppShell();
+
+
+        }
+    }
 }

@@ -9,7 +9,7 @@
       "environmentVariables": {
         "DOTNET_ENVIRONMENT": "Development"
       },
-      "nativeDebugging": false
+      "nativeDebugging": false,
     }
   }
 }
