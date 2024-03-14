@@ -21,15 +21,16 @@ public class CustomerService : ICustomerService
         return await _context.Customers.ToListAsync();
     }
 
-    public async Task<Customer> GetCustomerAsync(int customerId)
+public async Task<Customer> GetCustomerByIdAsync(int customerId)
+{
+    var customer = await _context.Customers.FindAsync(customerId);
+    if (customer == null)
     {
-        var customer = await _context.Customers.FindAsync(customerId);
-        if (customer == null)
-        {
-            throw new NotFoundException($"Customer with Id {customerId} not found.");
-        }
-        return customer;
+        throw new NotFoundException($"Customer with Id {customerId} not found.");
     }
+    return customer;
+}
+
 
     public async Task<Customer> SaveCustomerAsync(Customer customer)
     {

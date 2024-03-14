@@ -12,11 +12,9 @@ namespace Informatics.MauiTippingSystem.ViewModels
         private readonly IProductService _productService;
         private readonly IResellerService _resellerService;
         private readonly ICustomerService _customerService;
-        private readonly IOrderService _orderService; // Added order service
-        private readonly Product SelectedProduct;
+        private readonly IOrderService _orderService;
 
         public ObservableCollection<Product> Products { get; } = new ObservableCollection<Product>();
-        public ObservableCollection<Product> SelectedProducts { get; } = new ObservableCollection<Product>();
         public ObservableCollection<Customer> Customers { get; } = new ObservableCollection<Customer>();
         public ObservableCollection<Reseller> Resellers { get; } = new ObservableCollection<Reseller>();
 
@@ -28,7 +26,12 @@ namespace Informatics.MauiTippingSystem.ViewModels
         public ICommand RemoveProductCommand { get; private set; }
 
 
-        public Customer _selectedCustomer
+        public ObservableCollection<Product> SelectedProducts { get; } = new ObservableCollection<Product>();
+
+        private Customer _selectedCustomer;
+        private Reseller _selectedReseller;
+
+        public Customer SelectedCustomer
         {
             get => _selectedCustomer;
             set
@@ -36,12 +39,12 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 if (value != _selectedCustomer)
                 {
                     _selectedCustomer = value;
-                    OnPropertyChanged(nameof(_selectedCustomer));
+                    OnPropertyChanged();
                 }
             }
         }
 
-        public Reseller _selectedReseller
+        public Reseller SelectedReseller
         {
             get => _selectedReseller;
             set
@@ -49,10 +52,59 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 if (value != _selectedReseller)
                 {
                     _selectedReseller = value;
-                    OnPropertyChanged(nameof(_selectedReseller));
+                    OnPropertyChanged();
                 }
             }
         }
+
+
+        private void AddProductToSelected(Product product)
+        {
+            if (!SelectedProducts.Contains(product))
+            {
+                SelectedProducts.Add(product);
+            }
+        }
+
+        private void RemoveProductFromSelected(Product product)
+        {
+            if (SelectedProducts.Contains(product))
+            {
+                SelectedProducts.Remove(product);
+            }
+        }
+
+        private void ClearSelections()
+        {
+            SelectedCustomer = null;
+            SelectedReseller = null;
+            SelectedProducts.Clear();
+        }
+
+
+
+        public ProductSelectionViewModel(IProductService productService, IOrderService orderService, ICustomerService customerService, IResellerService resellerService)
+        {
+            _productService = productService ?? throw new ArgumentNullException(nameof(productService));
+            _orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
+            _customerService = customerService ?? throw new ArgumentNullException(nameof(customerService));
+            _resellerService = resellerService ?? throw new ArgumentNullException(nameof(resellerService));
+
+            RefreshCommand = new Command(async () =>
+{
+    await LoadProductsAsync();
+    await LoadResellersAsync();
+    await LoadCustomersAsync();
+});
+
+            ProductSelectedCommand = new Command<Product>(AddProductToSelected);
+            AddProductCommand = new Command<Product>(AddProductToSelected);
+            RemoveProductCommand = new Command<Product>(RemoveProductFromSelected);
+            ExecuteOrderCommand = new Command(ExecuteOrder);
+
+            RefreshCommand.Execute(null);
+        }
+
 
         private async Task LoadProductsAsync()
         {
@@ -104,66 +156,46 @@ namespace Informatics.MauiTippingSystem.ViewModels
             }
         }
 
-
-
-        public ProductSelectionViewModel(IProductService productService, IOrderService orderService) // Added IOrderService to constructor
+        private async void ExecuteOrder()
         {
-            _productService = productService ?? throw new ArgumentNullException(nameof(productService));
-            _orderService = orderService ?? throw new ArgumentNullException(nameof(orderService)); // Initialize the order service
-
-            RefreshCommand = new Command(async () => await LoadProductsAsync());
-           // ExecuteOrderCommand = new Command(async () => await ExecuteOrderAsync()); // Modified to async lambda
-            ProductSelectedCommand = new Command<Product>(AddProductToSelected);
-            AddProductCommand = new Command<Product>(AddProductToSelected);
-            RemoveProductCommand = new Command<Product>(RemoveProductFromSelected);
-        }
-
-
-        private void AddProductToSelected(Product product)
-        {
-            if (!SelectedProducts.Contains(product))
+            if (SelectedCustomer == null || SelectedReseller == null || SelectedProducts.Count == 0)
             {
-                SelectedProducts.Add(product);
-            }
-        }
-
-        private void RemoveProductFromSelected(Product product)
-        {
-            if (SelectedProducts.Contains(product))
-            {
-                SelectedProducts.Remove(product);
-            }
-        }
-
-
-
-/*
-
-        private async Task ExecuteOrderAsync()
-        {
-            // Ensure there are selected products, a selected customer, and a selected reseller
-            if (!SelectedProducts.Any() || _selectedCustomer == null || _selectedReseller == null)
-            {
-                // Handle the case where no products are selected or customer/reseller is not selected
+                Console.WriteLine("Please select a customer, reseller and at least one product to execute an order.");
                 return;
             }
 
-            // Create the order with the selected customer and reseller
-            var order = new Order
+            try
             {
-                CustomerId = _selectedCustomer.CustomerId,
-                ResellerId = _selectedReseller.ResellerId,
-                // Set other Order properties as needed
-            };
+                var newOrder = new Order
+                {
+                    Customer = SelectedCustomer,
+                    Reseller = SelectedReseller,
+                    //TipAmount = CalculateTipAmount(SelectedProducts), // Assuming you have a method to calculate the total tip
+                };
 
-            // Add selected products to the order...
-            // Save the order...
+                // Handle the many-to-many relationship with products
+                foreach (var product in SelectedProducts)
+                {
+                    var orderProduct = new OrderProduct
+                    {
+                        Order = newOrder,
+                        Product = product, // Direct assignment should work given the above assumptions
+                    };
+                    newOrder.OrderProducts.Add(orderProduct);
+                }
+
+                await _orderService.SaveOrderAsync(newOrder); // Ensure this method exists and is implemented to handle saving orders
+
+                // Clear selections and show a success message
+                ClearSelections();
+                //ShowSuccessMessage("Order executed successfully.");
+            }
+            catch (Exception ex)
+            {
+                // Handle exceptions
+                //ShowErrorMessage($"Failed to execute the order: {ex.Message}");
+            }
         }
-
-
-
-*/
-
     }
 }
 

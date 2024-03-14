@@ -26,6 +26,8 @@ public class Order
     [ForeignKey("ResellerId")]
     public virtual required Reseller Reseller { get; set; }
 
+
+
  public virtual ICollection<OrderProduct> OrderProducts { get; set; }
 
     public Order()

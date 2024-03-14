@@ -5,7 +5,7 @@ namespace Informatics.MauiTippingSystem.Services;
 public interface ICustomerService
 {
     Task<IEnumerable<Customer>> GetCustomersAsync();
-    Task<Customer> GetCustomerAsync(int customerId);
+    Task<Customer> GetCustomerByIdAsync(int customerId);
     Task<Customer> SaveCustomerAsync(Customer customer);
     Task<Customer> UpdateCustomerAsync(Customer customer);
     Task<Customer> DeleteCustomerAsync(int customerId);

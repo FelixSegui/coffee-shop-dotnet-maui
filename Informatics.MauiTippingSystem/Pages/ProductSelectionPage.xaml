@@ -6,13 +6,64 @@
 
     <Grid Padding="10">
         <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="2*" />
+            <RowDefinition Height="Auto" /> <!-- Titles for Customer and Reseller Lists -->
+            <RowDefinition Height="Auto" /> <!-- For Customer and Reseller Lists -->
+            <RowDefinition Height="Auto" /> <!-- Title for Products List -->
+            <RowDefinition Height="*" />    <!-- For Product List -->
+            <RowDefinition Height="Auto" /> <!-- Title for Selected Products -->
+            <RowDefinition Height="*" />    <!-- For Selected Products -->
+            <RowDefinition Height="Auto" /> <!-- For Execute Order Button -->
         </Grid.RowDefinitions>
 
+        <!-- Titles for Customer and Reseller Lists -->
+        <StackLayout Grid.Row="0" Orientation="Horizontal" HorizontalOptions="FillAndExpand">
+            <Label Text="Customers" HorizontalOptions="CenterAndExpand" VerticalOptions="Center" FontAttributes="Bold"/>
+            <Label Text="Resellers" HorizontalOptions="CenterAndExpand" VerticalOptions="Center" FontAttributes="Bold"/>
+        </StackLayout>
+
+        <!-- Grid for Customer and Reseller Lists -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            
+            <!-- Framed CollectionView for Customer List -->
+            <Frame Grid.Column="0" Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
+                <CollectionView SelectionMode="Single"
+                                ItemsSource="{Binding Customers}"
+                                SelectedItem="{Binding SelectedCustomer}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <StackLayout Padding="10" Orientation="Horizontal">
+                                <Label Text="{Binding CustomerName}" VerticalOptions="Center" />
+                            </StackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Frame>
+
+            <!-- Framed CollectionView for Reseller List -->
+            <Frame Grid.Column="1" Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
+                <CollectionView SelectionMode="Single"
+                                ItemsSource="{Binding Resellers}"
+                                SelectedItem="{Binding SelectedReseller}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <StackLayout Padding="10" Orientation="Horizontal">
+                                <Label Text="{Binding ResellerName}" VerticalOptions="Center" />
+                            </StackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Frame>
+        </Grid>
+
+        <!-- Label for Product List Title -->
+        <Label Grid.Row="2" Text="Products" HorizontalOptions="Center" FontAttributes="Bold" Margin="5"/>
+
         <!-- Framed CollectionView for Product List -->
-        <Frame Grid.Row="0" Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
+        <Frame Grid.Row="3" Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
             <CollectionView x:Name="ProductsList" ItemsSource="{Binding Products}" SelectionMode="None">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
@@ -31,30 +82,11 @@
             </CollectionView>
         </Frame>
 
-        <StackLayout>
-    <!-- Existing UI elements... -->
-
-    <Picker Title="Select Customer"
-            ItemsSource="{Binding Customers}"
-            SelectedItem="{Binding SelectedCustomer}"
-            ItemDisplayBinding="{Binding CustomerName}"
-            Margin="10" />
-
-    <Picker Title="Select Reseller"
-            ItemsSource="{Binding Resellers}"
-            SelectedItem="{Binding SelectedReseller}"
-            ItemDisplayBinding="{Binding ResellerName}"
-            Margin="10" />
-
-    <!-- Continue with your product selection UI... -->
-</StackLayout>
-
-
-        <!-- Execute Order Button -->
-        <Button Grid.Row="1" Text="Execute Order" Command="{Binding ExecuteOrderCommand}" HorizontalOptions="Center" VerticalOptions="Center" Margin="5"/>
+        <!-- Label for Selected Products Title -->
+        <Label Grid.Row="4" Text="Selected Products" HorizontalOptions="Center" FontAttributes="Bold" Margin="5"/>
 
         <!-- Framed CollectionView for Selected Products ("Order to Be") -->
-        <Frame Grid.Row="2" Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
+        <Frame Grid.Row="5" Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
             <CollectionView x:Name="SelectedProductsList" ItemsSource="{Binding SelectedProducts}" SelectionMode="None">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
@@ -71,5 +103,9 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
         </Frame>
+
+        <!-- Execute Order Button at the Bottom -->
+        <Button Grid.Row="6" Text="Execute Order" Command="{Binding ExecuteOrderCommand}" 
+                HorizontalOptions="Center" VerticalOptions="End" Margin="5"/>
     </Grid>
 </ContentPage>

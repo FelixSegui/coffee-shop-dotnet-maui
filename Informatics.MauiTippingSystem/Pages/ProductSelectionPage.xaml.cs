@@ -22,6 +22,7 @@ public partial class ProductSelectionPage : ContentPage
         }
     }
 
+
     protected override void OnAppearing()
     {
         base.OnAppearing();

@@ -10,6 +10,7 @@ public interface IOrderService
     Task<Order> UpdateOrderAsync(Order order);
     Task<Order> DeleteOrderAsync(int orderId);
 
+/* tror ej denna kod behövs, den ska vara i orderservice
 
     public interface IOrderService
 {
@@ -25,5 +26,5 @@ public class OrderService : IOrderService
     }
     // Other service methods...
 }
-
+*/
 }
