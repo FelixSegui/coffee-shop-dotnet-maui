@@ -173,13 +173,13 @@ namespace Informatics.MauiTippingSystem.ViewModels
                     //TipAmount = CalculateTipAmount(SelectedProducts), // Assuming you have a method to calculate the total tip
                 };
 
-                // Handle the many-to-many relationship with products
+                // Create new orderProducts for each selected product
                 foreach (var product in SelectedProducts)
                 {
                     var orderProduct = new OrderProduct
                     {
                         Order = newOrder,
-                        Product = product, // Direct assignment should work given the above assumptions
+                        Product = product,
                     };
                     newOrder.OrderProducts.Add(orderProduct);
                 }
