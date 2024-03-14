@@ -10,7 +10,7 @@ public class TippingSystemContext : DbContext
     public DbSet<Reseller> Resellers { get; set; }
     public DbSet<Farm> Farms { get; set; }
     public DbSet<Product> Products { get; set; }
-    public DbSet<OrderProduct> OrderProducts { get; set; } // Add this
+    public DbSet<OrderProduct> OrderProducts { get; set; }
 
     public TippingSystemContext(DbContextOptions<TippingSystemContext> options) : base(options) { }
 
@@ -20,7 +20,7 @@ public class TippingSystemContext : DbContext
 
         // Configure the many-to-many relationship
         modelBuilder.Entity<OrderProduct>()
-            .HasKey(op => new { op.OrderId, op.ProductId }); // Composite key
+            .HasKey(op => new { op.OrderId, op.ProductId });
 
         modelBuilder.Entity<OrderProduct>()
             .HasOne(op => op.Order)

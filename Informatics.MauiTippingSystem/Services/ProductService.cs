@@ -15,8 +15,6 @@ public class ProductService : IProductService
         _context = context;
     }
 
-
-
         public async Task<Product> SaveProductAsync(Product product)
     {
         _context.Products.Add(product);
@@ -24,16 +22,12 @@ public class ProductService : IProductService
         return product;
     }
 
-
-
     public async Task<Product> DeleteProductAsync(int ProductId)
     {
         var product = await _context.Products.FindAsync(ProductId);
         if (product == null)
         {
-
             throw new NotFoundException("Product not found");
-       
         }
 
         _context.Products.Remove(product);

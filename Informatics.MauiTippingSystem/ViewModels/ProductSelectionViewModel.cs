@@ -160,7 +160,9 @@ namespace Informatics.MauiTippingSystem.ViewModels
         {
             if (SelectedCustomer == null || SelectedReseller == null || SelectedProducts.Count == 0)
             {
-                Console.WriteLine("Please select a customer, reseller and at least one product to execute an order.");
+            // Create an error message
+
+
                 return;
             }
 

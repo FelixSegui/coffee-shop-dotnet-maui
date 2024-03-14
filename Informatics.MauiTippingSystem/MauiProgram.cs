@@ -51,6 +51,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<IResellerService, ResellerService>();
 		builder.Services.AddTransient<OrderHistoryViewModel>();
 		builder.Services.AddTransient<ProductSelectionViewModel>();
+		builder.Services.AddTransient<IOrderProductService, OrderProductService>();
+
 		builder.Services.AddSingleton<OrderHistoryPage>();
 		builder.Services.AddSingleton<ProductSelectionPage>();
 
