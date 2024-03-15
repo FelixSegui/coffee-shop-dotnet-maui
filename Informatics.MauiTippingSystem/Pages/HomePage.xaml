@@ -17,9 +17,9 @@
                 HorizontalOptions="Center" />
 
             <!-- Textfields for customer details -->
-            <Entry Placeholder="Customer ID" x:Name="customerIdEntry" />
-            <Entry Placeholder="Customer Name" x:Name="customerNameEntry" />
-            <Entry Placeholder="Customer Email" x:Name="customerEmailEntry" />
+            <!-- CHANGED IF BELOW TO WORK BY ADDING TEXT CHANGED EVENT TO HomePage.xaml.cs -->
+            <Entry Placeholder="Customer Name" x:Name="customerNameEntry" TextChanged="OnEntryNameChanged" />
+            <Entry Placeholder="Customer Email" x:Name="customerEmailEntry" TextChanged="OnEntryEmailChanged" />
 
             <!-- Buttons -->
             <Button Text="Register New Customer"
