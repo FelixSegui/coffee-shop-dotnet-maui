@@ -37,52 +37,44 @@ private Order _selectedOrder;
                 }
             }
         }
-
-private void ClearSelections()
-        {
-            SelectedOrder = null;
-            SelectedOrderProducts.Clear();
-        }
-
-
-
         public OrderHistoryViewModel(IOrderService orderService)
         {
             _orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
 
             // Initialize commands
             RefreshCommand = new Command(async () => await LoadOrdersAsync());
-            OrderSelectedCommand = new Command<Order>(async (order) => await LoadProductsForOrder(order));
+            OrderSelectedCommand = new Command<Order>(async (order) => await LoadProductsForOrderAsync(order));
             AddTipCommand = new Command(ExecuteAddTip);
 
-            // Trigger the initial load of orders
-            LoadOrdersAsync();
         }
 
-        private async Task LoadProductsForOrder(Order order)
+// Async initialization method to be called after the ViewModel is constructed
+    public async Task InitializeAsync()
+    {
+        await LoadOrdersAsync();
+        await LoadProductsForOrderAsync(SelectedOrder); 
+    }
+
+private async Task LoadProductsForOrderAsync(Order order)
+{
+    try
+    {
+        var fetchedOrder = await _orderService.GetOrderAsync(order.OrderId);
+        if (fetchedOrder?.OrderProducts != null)
         {
-            try
-            {
-                // Assuming GetOrderAsync returns an Order entity with loaded OrderProducts
-                var fetchedOrder = await _orderService.GetOrderAsync(order.OrderId);
-                if (fetchedOrder?.OrderProducts != null)
-                {
-                    SelectedOrderProducts.Clear();
+            SelectedOrderProducts.Clear();
 
-                    foreach (var orderProduct in fetchedOrder.OrderProducts)
-                    {
-                        // Assuming orderProduct has a Product navigation property
-                        SelectedOrderProducts.Add(orderProduct.Product);
-                    }
-                }
-            }
-            catch (Exception ex)
+            foreach (var orderProduct in fetchedOrder.OrderProducts)
             {
-                MessagingCenter.Send(this, "Error loading products", ex.Message);
+                SelectedOrderProducts.Add(orderProduct.Product);
             }
         }
-
-
+    }
+    catch (Exception ex)
+    {
+        MessagingCenter.Send(this, "Error loading products", ex.Message);
+    }
+}
         private async Task LoadOrdersAsync()
         {
             try

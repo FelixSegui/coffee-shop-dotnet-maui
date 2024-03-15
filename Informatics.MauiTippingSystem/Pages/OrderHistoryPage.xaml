@@ -17,8 +17,8 @@
         <!-- List of Orders -->
         <CollectionView x:Name="OrdersList"
                         ItemsSource="{Binding Orders}"
+                        SelectedItem="{Binding SelectedOrder}"
                         SelectionMode="Single"
-                        SelectionChanged="OnOrderSelected"
                         VerticalOptions="FillAndExpand"
                         ItemsUpdatingScrollMode="KeepItemsInView"
                         Grid.Column="0"
@@ -44,8 +44,6 @@
         <!-- Order Details and Tip Section -->
         <StackLayout Grid.Column="1" Padding="10" Grid.Row="0">
             <Label Text="Order Details" FontSize="Large" HorizontalOptions="Center" />
-            <!-- Assuming SelectedOrder is a property in your ViewModel -->
-            <Label Text="{Binding SelectedOrder.Product.Name}" FontAttributes="Bold"/>
             <Label Text="{Binding SelectedOrder.TipAmount, StringFormat='Tip: {0:C}'}"/>
             <Entry Placeholder="Enter Tip Amount" 
                    Text="{Binding TipAmount}"
@@ -65,7 +63,8 @@
                 <DataTemplate>
                     <StackLayout>
                         <Label Text="{Binding Name}" FontAttributes="Bold"/>
-                        <!-- Add other product details you wish to display -->
+                        <Label Text="{Binding Price, StringFormat='Price: {0:C}'}"/>
+
                     </StackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

@@ -160,7 +160,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 Console.WriteLine($"Error loading resellers: {ex.Message}");
             }
         }
-
+        
         private async void ExecuteOrder()
         {
             if (SelectedCustomer == null || SelectedReseller == null || SelectedProducts.Count == 0)
@@ -176,7 +176,6 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 ResellerId = SelectedReseller.ResellerId,
                 TipAmount = null,
             };
-
             try
             {
                 await _orderService.SaveOrderAsync(newOrder);
@@ -187,7 +186,6 @@ namespace Informatics.MauiTippingSystem.ViewModels
             {
                 MessagingCenter.Send(this, "ShowErrorMessage", $"Error executing order: {ex.Message}");
             }
-
             foreach (var product in SelectedProducts)
             {
                 var orderProduct = new OrderProduct
@@ -197,9 +195,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 };
                 newOrder.OrderProducts.Add(orderProduct);
             }
-
         }
-
     }
 }
 

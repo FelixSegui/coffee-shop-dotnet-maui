@@ -11,16 +11,6 @@ namespace Informatics.MauiTippingSystem.Pages
 			BindingContext = viewModel;
 		}
 
-		private void OnOrderSelected(object sender, SelectionChangedEventArgs e)
-		{
-			var selectedOrder = e.CurrentSelection.FirstOrDefault() as Order;
-			if (selectedOrder != null)
-			{
-				var viewModel = BindingContext as OrderHistoryViewModel;
-				viewModel?.OrderSelectedCommand.Execute(selectedOrder);
-				
-			}
-		}
 
 		protected override void OnAppearing()
 		{
@@ -29,6 +19,5 @@ namespace Informatics.MauiTippingSystem.Pages
 			viewModel?.RefreshCommand.Execute(null);
 		}
 	}
-	
 } 
 
