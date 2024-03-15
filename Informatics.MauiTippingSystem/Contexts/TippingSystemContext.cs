@@ -1,5 +1,7 @@
 ﻿using Informatics.MauiTippingSystem.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+
 
 namespace Informatics.MauiTippingSystem.Contexts;
 

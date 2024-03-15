@@ -1,36 +1,28 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Shell
     x:Class="Informatics.MauiTippingSystem.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Informatics.MauiTippingSystem"
+    xmlns:pages="clr-namespace:Informatics.MauiTippingSystem.Pages"
     Shell.FlyoutBehavior="Disabled"
     Title="Informatics.MauiTippingSystem">
 
-<TabBar>
-    <ShellSection Title="Home">
-        <ShellContent
-            Title="Home"
-            ContentTemplate="{DataTemplate local:MainPage}"
-            Route="MainPage" />
-    </ShellSection>
+    <TabBar>
+        <ShellSection Title="Home">
+            <ShellContent
+                Title="Home"
+                ContentTemplate="{DataTemplate pages:HomePage}"
+                Route="HomePage" />
+        </ShellSection>
 
-    <ShellSection Title="Product Selection">
-        <ShellContent ContentTemplate="{DataTemplate local:Pages.ProductSelectionPage}" />             
-    </ShellSection>
-        
-    <ShellSection Title="Order History">
-            <ShellContent ContentTemplate="{DataTemplate local:Pages.OrderHistoryPage}" />
-    </ShellSection>
+        <ShellSection Title="Product Selection">
+            <ShellContent ContentTemplate="{DataTemplate pages:ProductSelectionPage}" />
+        </ShellSection>
+
+        <ShellSection Title="Order History">
+            <ShellContent ContentTemplate="{DataTemplate pages:OrderHistoryPage}" />
+        </ShellSection>
+
     </TabBar>
-
-                   
-
-
-
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
 
 </Shell>

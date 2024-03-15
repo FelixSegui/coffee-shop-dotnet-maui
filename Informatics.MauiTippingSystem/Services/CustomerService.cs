@@ -11,6 +11,7 @@ public class CustomerService : ICustomerService
 {
     private readonly TippingSystemContext _context;
 
+
     public CustomerService(TippingSystemContext context)
     {
         _context = context;
@@ -34,6 +35,7 @@ public async Task<Customer> GetCustomerByIdAsync(int customerId)
 
     public async Task<Customer> SaveCustomerAsync(Customer customer)
     {
+
         _context.Customers.Add(customer);
         await _context.SaveChangesAsync();
         return customer;
@@ -57,4 +59,15 @@ public async Task<Customer> GetCustomerByIdAsync(int customerId)
         await _context.SaveChangesAsync();
         return customer;
     }
+
+    public async Task<List<Customer>> ShowAllCustomersAsync()
+    {
+        await Task.Delay(100); 
+        return await _context.Customers.ToListAsync();   
+    }
+
+
+
+
+
 }

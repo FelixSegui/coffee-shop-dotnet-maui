@@ -1,4 +1,7 @@
-﻿namespace Informatics.MauiTippingSystem;
+﻿using Informatics.MauiTippingSystem.Pages;
+
+namespace Informatics.MauiTippingSystem;
+
 
 public partial class AppShell : Shell
 {
@@ -6,7 +9,9 @@ public partial class AppShell : Shell
 	{
 		InitializeComponent();
 
-		//Routing.RegisterRoute(nameof(OrderHistory)"orderdetails", typeof(OrderDetailsPage));
-		//Routing.RegisterRoute("productdetails", typeof(ProductSelectionPage));
+
+		Routing.RegisterRoute("Home", typeof(HomePage));
+		Routing.RegisterRoute("Orders", typeof(OrderHistoryPage));
+		Routing.RegisterRoute("Products", typeof(ProductSelectionPage));
 	}
 }

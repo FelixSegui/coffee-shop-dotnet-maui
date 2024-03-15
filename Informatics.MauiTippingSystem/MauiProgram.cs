@@ -25,7 +25,7 @@ public static class MauiProgram
 
 		// Add appsettings.json to configuration
 		var assembly = Assembly.GetExecutingAssembly();
-		string appsettingsFileName = "Informatics.MauiTippingSystem.appsettings.json";	// Is this right
+		string appsettingsFileName = "Informatics.MauiTippingSystem.appsettings.json";  // Is this right
 		using (var stream = assembly.GetManifestResourceStream(appsettingsFileName))
 		{
 			if (stream != null)
@@ -55,8 +55,12 @@ public static class MauiProgram
 
 		builder.Services.AddSingleton<OrderHistoryPage>();
 		builder.Services.AddSingleton<ProductSelectionPage>();
+		builder.Services.AddSingleton<HomePage>();
+		builder.Services.AddSingleton<AppShell>();
+		builder.Services.AddSingleton<ViewModelBase>();
+		builder.Services.AddSingleton<CustomerService>(); 
+		builder.Services.AddTransient<HomeViewModel>();
 
-		
 
 #if DEBUG
 		builder.Logging.AddDebug();
