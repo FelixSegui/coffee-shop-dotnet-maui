@@ -12,12 +12,12 @@ namespace Informatics.MauiTippingSystem.Pages
 		}
 
 
-		protected override void OnAppearing()
-		{
-			base.OnAppearing();
-			var viewModel = BindingContext as OrderHistoryViewModel;
-			viewModel?.RefreshCommand.Execute(null);
-		}
+protected override async void OnAppearing()
+{
+    base.OnAppearing();
+    await ((OrderHistoryViewModel)BindingContext).InitializeAsync();
+}
+
 	}
 } 
 

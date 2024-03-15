@@ -11,6 +11,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
         private readonly IOrderService _orderService;
         private readonly IOrderProductService _orderProductService;
         private readonly IProductService _productService;
+        private readonly ICustomerService _customerService;
 
 
         public ObservableCollection<Order> Orders { get; } = new ObservableCollection<Order>();
@@ -23,8 +24,8 @@ namespace Informatics.MauiTippingSystem.ViewModels
         public ICommand OrderSelectedCommand { get; }
         public ICommand AddTipCommand { get; }
 
-private Order _selectedOrder;
 
+        private Order _selectedOrder;
         public Order SelectedOrder
         {
             get => _selectedOrder;
@@ -34,9 +35,23 @@ private Order _selectedOrder;
                 {
                     _selectedOrder = value;
                     OnPropertyChanged();
+                    LoadProductsForOrderAsync(value).ConfigureAwait(false);
+
                 }
             }
         }
+
+        private decimal? _tipAmount;
+        public decimal? TipAmount
+        {
+            get => _tipAmount;
+            set
+            {
+                _tipAmount = value;
+                OnPropertyChanged(nameof(TipAmount));
+            }
+        }
+
         public OrderHistoryViewModel(IOrderService orderService)
         {
             _orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
@@ -48,33 +63,33 @@ private Order _selectedOrder;
 
         }
 
-// Async initialization method to be called after the ViewModel is constructed
-    public async Task InitializeAsync()
-    {
-        await LoadOrdersAsync();
-        await LoadProductsForOrderAsync(SelectedOrder); 
-    }
-
-private async Task LoadProductsForOrderAsync(Order order)
-{
-    try
-    {
-        var fetchedOrder = await _orderService.GetOrderAsync(order.OrderId);
-        if (fetchedOrder?.OrderProducts != null)
+        // Async initialization method to be called after the ViewModel is constructed
+        public async Task InitializeAsync()
         {
-            SelectedOrderProducts.Clear();
+            await LoadOrdersAsync();
+            await LoadProductsForOrderAsync(SelectedOrder);
+        }
 
-            foreach (var orderProduct in fetchedOrder.OrderProducts)
+        private async Task LoadProductsForOrderAsync(Order order)
+        {
+            try
             {
-                SelectedOrderProducts.Add(orderProduct.Product);
+                var fetchedOrder = await _orderService.GetOrderAsync(order.OrderId);
+                if (fetchedOrder?.OrderProducts != null)
+                {
+                    SelectedOrderProducts.Clear();
+
+                    foreach (var orderProduct in fetchedOrder.OrderProducts)
+                    {
+                        SelectedOrderProducts.Add(orderProduct.Product);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessagingCenter.Send(this, "Error loading products", ex.Message);
             }
         }
-    }
-    catch (Exception ex)
-    {
-        MessagingCenter.Send(this, "Error loading products", ex.Message);
-    }
-}
         private async Task LoadOrdersAsync()
         {
             try
@@ -93,10 +108,19 @@ private async Task LoadProductsForOrderAsync(Order order)
             }
         }
 
-        private void ExecuteAddTip()
+        [Obsolete]
+        private async void ExecuteAddTip()
         {
-            
-            
+            if (SelectedOrder != null && TipAmount.HasValue && TipAmount.Value > 0)
+            {
+                SelectedOrder.TipAmount = TipAmount;
+                await _orderService.UpdateOrderAsync(SelectedOrder);
+                MessagingCenter.Send(this, "Success", "Tip added successfully");
+            }
+            else
+            {
+                MessagingCenter.Send(this, "Error", "Please select an order and enter a positive tip amount");
+            }
         }
     }
 }

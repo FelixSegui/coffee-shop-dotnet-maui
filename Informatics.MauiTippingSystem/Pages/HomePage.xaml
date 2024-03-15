@@ -6,19 +6,16 @@
     xmlns:d="http://xamarin.com/schemas/2014/forms/design"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
-    BackgroundColor="#F5F5F5">
+    BackgroundColor="Black">
 
   <ContentPage.Resources>
     <ResourceDictionary>
         <Style x:Key="EntryStyle" TargetType="Entry">
             <Setter Property="Margin" Value="10" />
-            <Setter Property="BackgroundColor" Value="#FFFFFF" />
             <Setter Property="HeightRequest" Value="50" />
         </Style>
         <Style x:Key="ButtonStyle" TargetType="Button">
             <Setter Property="Margin" Value="10" />
-            <Setter Property="BackgroundColor" Value="#4CAF50" />
-            <Setter Property="TextColor" Value="#FFFFFF" />
             <Setter Property="HeightRequest" Value="50" />
             <Setter Property="CornerRadius" Value="10" />
         </Style>
@@ -34,7 +31,7 @@
                 FontSize="Medium" />
 
             <!-- Textfields for customer details with improved styling -->
-            <Entry Placeholder="Customer ID" Style="{StaticResource EntryStyle}" x:Name="customerIdEntry" />
+            <Entry Placeholder="Customer Id" Style="{StaticResource EntryStyle}" x:Name="customerIdEntry" />
             <Entry Placeholder="Customer Name" Style="{StaticResource EntryStyle}" x:Name="customerNameEntry" />
             <Entry Placeholder="Customer Email" Style="{StaticResource EntryStyle}" x:Name="customerEmailEntry" />
 
