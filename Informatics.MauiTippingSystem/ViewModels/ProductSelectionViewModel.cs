@@ -180,11 +180,12 @@ namespace Informatics.MauiTippingSystem.ViewModels
             try
             {
                 await _orderService.SaveOrderAsync(newOrder);
+                MessagingCenter.Send(this, "ShowSuccessMessage", "Order successfully executed.");
+                ClearSelections();
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                // If using Visual Studio, you can break here to inspect the exception
+                MessagingCenter.Send(this, "ShowErrorMessage", $"Error executing order: {ex.Message}");
             }
 
             foreach (var product in SelectedProducts)

@@ -19,14 +19,20 @@ public class OrderService : IOrderService
     }
 
     public async Task<Order> GetOrderAsync(int orderId)
+{
+    // Eagerly load the OrderProducts and their related Product entities
+    var order = await _context.Orders
+                              .AsNoTracking()
+                              .Include(o => o.OrderProducts)
+                                  .ThenInclude(op => op.Product) // Ensure you have a navigation property named 'Product' in your OrderProduct entity
+                              .FirstOrDefaultAsync(o => o.OrderId == orderId);
+    if (order == null)
     {
-        var order = await _context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.OrderId == orderId);
-        if (order == null)
-        {
-            throw new NotFoundException($"Order with Id {orderId} not found.");
-        }
-        return order;
+        throw new NotFoundException($"Order with Id {orderId} not found.");
     }
+    return order;
+}
+
     public async Task<Order> SaveOrderAsync(Order order)
     {
         if (order.TipAmount.HasValue && order.TipAmount.Value < 0)

@@ -5,6 +5,10 @@
              Title="Order History">
 
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" /> <!-- Added for Product CollectionView height -->
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="2*" />
@@ -14,9 +18,11 @@
         <CollectionView x:Name="OrdersList"
                         ItemsSource="{Binding Orders}"
                         SelectionMode="Single"
+                        SelectionChanged="OnOrderSelected"
                         VerticalOptions="FillAndExpand"
                         ItemsUpdatingScrollMode="KeepItemsInView"
-                        Grid.Column="0">
+                        Grid.Column="0"
+                        Grid.RowSpan="2"> <!-- Make OrdersList span both rows -->
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Grid Padding="10" RowDefinitions="Auto,Auto,Auto">
@@ -30,15 +36,13 @@
                         <Label Grid.Row="1"
                                Text="{Binding TipAmount, StringFormat='Tip: {0:C}'}"
                                HorizontalOptions="Start" />
-
-                       
                     </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
         <!-- Order Details and Tip Section -->
-        <StackLayout Grid.Column="1" Padding="10">
+        <StackLayout Grid.Column="1" Padding="10" Grid.Row="0">
             <Label Text="Order Details" FontSize="Large" HorizontalOptions="Center" />
             <!-- Assuming SelectedOrder is a property in your ViewModel -->
             <Label Text="{Binding SelectedOrder.Product.Name}" FontAttributes="Bold"/>
@@ -48,5 +52,23 @@
                    Keyboard="Numeric" />
             <Button Text="Add Tip" Command="{Binding AddTipCommand}" />
         </StackLayout>
+
+        <!-- Product List CollectionView -->
+        <CollectionView x:Name="ProductsList"
+                        ItemsSource="{Binding SelectedOrderProducts}"
+                        Grid.Column="1"
+                        Grid.Row="1"
+                        HeightRequest="200" 
+                        HorizontalOptions="FillAndExpand"
+                        VerticalOptions="End">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <StackLayout>
+                        <Label Text="{Binding Name}" FontAttributes="Bold"/>
+                        <!-- Add other product details you wish to display -->
+                    </StackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
     </Grid>
 </ContentPage>
