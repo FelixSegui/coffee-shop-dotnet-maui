@@ -17,7 +17,7 @@
                 HorizontalOptions="Center" />
 
             <!-- Textfields for customer details -->
-            <!-- CHANGED IF BELOW TO WORK BY ADDING TEXT CHANGED EVENT TO HomePage.xaml.cs -->
+            <Entry Placeholder="Customer Id" x:Name="customerIdEntry" TextChanged="OnEntryIdChanged" />
             <Entry Placeholder="Customer Name" x:Name="customerNameEntry" TextChanged="OnEntryNameChanged" />
             <Entry Placeholder="Customer Email" x:Name="customerEmailEntry" TextChanged="OnEntryEmailChanged" />
 
@@ -27,17 +27,32 @@
                 HorizontalOptions="FillAndExpand"
                 VerticalOptions="Center" />
 
-            <Button Text="Delete Customer"
-                Command="{Binding DeleteCustomerCommand}"
-                HorizontalOptions="FillAndExpand"
-                VerticalOptions="Center" />
-
             <Button Text="Show All Customers"
                 Command="{Binding ShowAllCustomerCommand}"
                 HorizontalOptions="FillAndExpand"
                 VerticalOptions="Center" />
+       
+            <Button Text="Delete Customer"
+                Command="{Binding DeleteCustomerCommand}"
+                CommandParameter="{Binding SelectedCustomer}"
+                HorizontalOptions="FillAndExpand"
+                VerticalOptions="Center" />
+
+                <Frame Grid.Column="1" Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
+                    <CollectionView SelectionMode="Single"
+                                    ItemsSource="{Binding Customers}"
+                                    SelectedItem="{Binding SelectedCustomer}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <StackLayout Padding="10" Orientation="Horizontal">
+                                    <Label Text="{Binding CustomerName}" VerticalOptions="Center" />
+                                </StackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Frame>
+    
+         
         </StackLayout>
-
-
     </Grid>
 </ContentPage>

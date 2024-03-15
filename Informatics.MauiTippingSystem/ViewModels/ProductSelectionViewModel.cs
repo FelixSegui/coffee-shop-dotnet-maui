@@ -131,7 +131,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
         {
             try
             {
-                var customers = await _customerService.GetCustomersAsync();
+                var customers = await _customerService.ShowAllCustomersAsync();
                 Customers.Clear();
                 foreach (var customer in customers)
                 {
