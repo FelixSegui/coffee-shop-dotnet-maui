@@ -1,18 +1,24 @@
 ﻿using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Informatics.MauiTippingSystem.Models;
 using Informatics.MauiTippingSystem.Services;
 using Informatics.MauiTippingSystem.Services.Contracts;
+using System.ComponentModel;
+
+
+
 
 
 
 namespace Informatics.MauiTippingSystem.ViewModels
 {
-    public class HomeViewModel
+    public class HomeViewModel : INotifyPropertyChanged
     {
-        private readonly CustomerService _customerService;
 
+        private readonly CustomerService _customerService;
+        private Customer _selectedCustomer;
         public ObservableCollection<Customer> Customers { get; private set; } = new ObservableCollection<Customer>();
 
         public int CustomerId { get; set; }
@@ -20,6 +26,8 @@ namespace Informatics.MauiTippingSystem.ViewModels
         public string CustomerEmail { get; set; }
 
         public ICommand RegisterCustomerCommand { get; private set; }
+        public ICommand ShowAllCustomerCommand { get; private set; }
+        public ICommand DeleteCustomerCommand { get; private set; }
 
 
         public HomeViewModel(CustomerService customerService)
@@ -27,15 +35,19 @@ namespace Informatics.MauiTippingSystem.ViewModels
             _customerService = customerService ?? throw new ArgumentNullException(nameof(customerService));
 
             RegisterCustomerCommand = new Command(async () => await RegisterCustomerAsync());
+            ShowAllCustomerCommand = new Command(async () => await ShowAllCustomersAsync());
+            DeleteCustomerCommand = new Command<Customer>(async (customer) => await DeleteCustomerAsync(customer));
+
         }
 
         private async Task RegisterCustomerAsync()
         {
             // ---- CHANGED IF BELOW TO WORK ----
-            if (!string.IsNullOrEmpty(CustomerName) && !string.IsNullOrEmpty(CustomerEmail))
+            if (CustomerId != 0 && !string.IsNullOrEmpty(CustomerName) && !string.IsNullOrEmpty(CustomerEmail))
             {
                 Customer newCustomer = new Customer
                 {
+                    CustomerId = CustomerId,
                     CustomerName = CustomerName,
                     CustomerEmail = CustomerEmail
                 };
@@ -50,12 +62,69 @@ namespace Informatics.MauiTippingSystem.ViewModels
                     await Application.Current.MainPage.DisplayAlert("Error", "Failed adding new customer", "OK");
                 }
                 // ---- ADDED BELOW ----
-            } else {
+            }
+            else
+            {
                 await Application.Current.MainPage.DisplayAlert("Error", "Please fill in both customer email and name!", "OK");
             }
 
         }
 
+        private async Task ShowAllCustomersAsync()
+        {
+            try
+            {
+                var customers = await _customerService.ShowAllCustomersAsync();
+                Customers.Clear();
+                foreach (var customer in customers)
+                {
+                    Customers.Add(customer);
+                }
+            }
+            catch (Exception ex)
+            {
+                await Application.Current.MainPage.DisplayAlert("Error", "Failed to load customers", "OK");
+            }
+        }
+
+       private async Task DeleteCustomerAsync(Customer customer)
+{
+    try
+    {
+        if (SelectedCustomer != null)
+        {
+            await _customerService.DeleteCustomerAsync(customer);            
+            await Application.Current.MainPage.DisplayAlert("Success", "Customer deleted!", "OK");
+        }
+    }
+    catch (Exception ex)
+    {
+        await Application.Current.MainPage.DisplayAlert("Error", "Failed to delete customer", "OK");
+    }
+}
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public Customer SelectedCustomer
+        {
+            get => _selectedCustomer;
+            set
+            {
+                if (_selectedCustomer != value)
+                {
+                    _selectedCustomer = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+     
 
     }
 }
+

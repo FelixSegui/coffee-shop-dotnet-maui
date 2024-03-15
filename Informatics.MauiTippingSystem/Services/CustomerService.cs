@@ -17,10 +17,7 @@ public class CustomerService : ICustomerService
         _context = context;
     }
 
-    public async Task<IEnumerable<Customer>> GetCustomersAsync()
-    {
-        return await _context.Customers.ToListAsync();
-    }
+    
 
 public async Task<Customer> GetCustomerByIdAsync(int customerId)
 {
@@ -48,19 +45,19 @@ public async Task<Customer> GetCustomerByIdAsync(int customerId)
         return customer;
     }
 
-    public async Task<Customer> DeleteCustomerAsync(int customerId)
+   public async Task<Customer> DeleteCustomerAsync(Customer customer)
+{
+    if (customer == null)
     {
-        var customer = await _context.Customers.FindAsync(customerId);
-        if (customer == null)
-        {
-            throw new NotFoundException($"Customer with Id {customerId} not found.");
-        }
-        _context.Customers.Remove(customer);
-        await _context.SaveChangesAsync();
-        return customer;
+        throw new ArgumentNullException(nameof(customer));
     }
 
-    public async Task<List<Customer>> ShowAllCustomersAsync()
+    _context.Customers.Remove(customer);
+    await _context.SaveChangesAsync();
+    return customer;
+}
+
+    public async Task<IEnumerable<Customer>> ShowAllCustomersAsync()
     {
         await Task.Delay(100); 
         return await _context.Customers.ToListAsync();   
