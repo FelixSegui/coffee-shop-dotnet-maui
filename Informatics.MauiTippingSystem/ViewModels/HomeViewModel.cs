@@ -8,15 +8,10 @@ using Informatics.MauiTippingSystem.Services.Contracts;
 using System.ComponentModel;
 
 
-
-
-
-
 namespace Informatics.MauiTippingSystem.ViewModels
 {
     public class HomeViewModel : INotifyPropertyChanged
     {
-
         private readonly CustomerService _customerService;
         private Customer _selectedCustomer;
         public ObservableCollection<Customer> Customers { get; private set; } = new ObservableCollection<Customer>();
@@ -36,8 +31,9 @@ namespace Informatics.MauiTippingSystem.ViewModels
 
             RegisterCustomerCommand = new Command(async () => await RegisterCustomerAsync());
             ShowAllCustomerCommand = new Command(async () => await ShowAllCustomersAsync());
-            DeleteCustomerCommand = new Command<Customer>(async (customer) => await DeleteCustomerAsync(customer));
+            DeleteCustomerCommand = new Command(async () => await DeleteCustomerAsync());
 
+            ShowAllCustomersAsync();
         }
 
         private async Task RegisterCustomerAsync()
@@ -87,19 +83,20 @@ namespace Informatics.MauiTippingSystem.ViewModels
             }
         }
 
-       private async Task DeleteCustomerAsync(Customer customer)
+  private async Task DeleteCustomerAsync()
 {
-    try
+    if (SelectedCustomer != null)
     {
-        if (SelectedCustomer != null)
+        try
         {
-            await _customerService.DeleteCustomerAsync(customer);            
+            await _customerService.DeleteCustomerAsync(SelectedCustomer);
+            Customers.Remove(SelectedCustomer);
             await Application.Current.MainPage.DisplayAlert("Success", "Customer deleted!", "OK");
         }
-    }
-    catch (Exception ex)
-    {
-        await Application.Current.MainPage.DisplayAlert("Error", "Failed to delete customer", "OK");
+        catch (Exception ex)
+        {
+            await Application.Current.MainPage.DisplayAlert("Error", $"Failed to delete customer: {ex.Message}", "OK");
+        }
     }
 }
 
@@ -123,7 +120,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
             }
         }
 
-     
+
 
     }
 }
