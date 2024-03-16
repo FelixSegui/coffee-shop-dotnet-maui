@@ -194,6 +194,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
                     Product = product,
                 };
                 newOrder.OrderProducts.Add(orderProduct);
+                product.OrderProducts.Add(orderProduct);
             }
         }
     }

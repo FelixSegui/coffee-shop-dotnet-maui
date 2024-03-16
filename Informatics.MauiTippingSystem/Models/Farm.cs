@@ -6,8 +6,7 @@ namespace Informatics.MauiTippingSystem.Models;
 [Table("Farm")]
 public class Farm
 {
-
- [Key]
+    [Key]
     [Column("FarmId")]
     public int FarmId { get; set; }
 
@@ -19,7 +18,10 @@ public class Farm
     [MaxLength(100)]
     public required string FarmAddress { get; set; }
 
-    public virtual required ICollection<Product> Products { get; set; }
+    [Column("TotalTip")]
+    public decimal? TotalTip { get; set; }
+
+    public virtual ICollection<Product> Products { get; set; }
 
 }
 

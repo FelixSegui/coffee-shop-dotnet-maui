@@ -1,6 +1,7 @@
 ﻿using Informatics.MauiTippingSystem.Contexts;
 using Informatics.MauiTippingSystem.Exceptions;
 using Informatics.MauiTippingSystem.Models;
+using Informatics.MauiTippingSystem.Services.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Informatics.MauiTippingSystem.Services;

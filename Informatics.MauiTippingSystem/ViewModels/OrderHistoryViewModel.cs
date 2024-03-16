@@ -12,18 +12,15 @@ namespace Informatics.MauiTippingSystem.ViewModels
         private readonly IOrderProductService _orderProductService;
         private readonly IProductService _productService;
         private readonly ICustomerService _customerService;
-
+        private readonly IFarmService _farmService;
 
         public ObservableCollection<Order> Orders { get; } = new ObservableCollection<Order>();
         public ObservableCollection<Product> SelectedOrderProducts { get; } = new ObservableCollection<Product>();
-        public ObservableCollection<OrderProduct> OrderProducts { get; } = new ObservableCollection<OrderProduct>();
+        public ObservableCollection<Farm> FarmsWithTips { get; } = new ObservableCollection<Farm>();
 
-
-        // ICommand properties for binding to UI actions
-        public ICommand RefreshCommand { get; }
-        public ICommand OrderSelectedCommand { get; }
-        public ICommand AddTipCommand { get; }
-
+        public ICommand RefreshCommand { get; private set; }
+        public ICommand OrderSelectedCommand { get; private set; }
+        public ICommand AddTipCommand { get; private set; }
 
         private Order _selectedOrder;
         public Order SelectedOrder
@@ -36,7 +33,6 @@ namespace Informatics.MauiTippingSystem.ViewModels
                     _selectedOrder = value;
                     OnPropertyChanged();
                     LoadProductsForOrderAsync(value).ConfigureAwait(false);
-
                 }
             }
         }
@@ -52,44 +48,47 @@ namespace Informatics.MauiTippingSystem.ViewModels
             }
         }
 
-        public OrderHistoryViewModel(IOrderService orderService)
+        public OrderHistoryViewModel(IOrderService orderService, IFarmService farmService)
         {
             _orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
+            _farmService = farmService ?? throw new ArgumentNullException(nameof(farmService));
 
-            // Initialize commands
-            RefreshCommand = new Command(async () => await LoadOrdersAsync());
+            RefreshCommand = new Command(async () => await InitializeAsync());
             OrderSelectedCommand = new Command<Order>(async (order) => await LoadProductsForOrderAsync(order));
-            AddTipCommand = new Command(ExecuteAddTip);
+            AddTipCommand = new Command(async () => await ExecuteAddTipAsync());
 
+            InitializeAsync().ConfigureAwait(false);
         }
 
-        // Async initialization method to be called after the ViewModel is constructed
         public async Task InitializeAsync()
         {
             await LoadOrdersAsync();
-            await LoadProductsForOrderAsync(SelectedOrder);
+            await LoadFarmTipsAsync();
+            if(SelectedOrder != null)
+            {
+                await LoadProductsForOrderAsync(SelectedOrder);
+            }
         }
 
         private async Task LoadProductsForOrderAsync(Order order)
         {
+            if (order == null) return;
+
             try
             {
                 var fetchedOrder = await _orderService.GetOrderAsync(order.OrderId);
-                if (fetchedOrder?.OrderProducts != null)
+                SelectedOrderProducts.Clear();
+                foreach (var orderProduct in fetchedOrder.OrderProducts)
                 {
-                    SelectedOrderProducts.Clear();
-
-                    foreach (var orderProduct in fetchedOrder.OrderProducts)
-                    {
-                        SelectedOrderProducts.Add(orderProduct.Product);
-                    }
+                    SelectedOrderProducts.Add(orderProduct.Product);
                 }
             }
             catch (Exception ex)
             {
-                MessagingCenter.Send(this, "Error loading products", ex.Message);
+                // Implement error handling
             }
         }
+
         private async Task LoadOrdersAsync()
         {
             try
@@ -103,23 +102,32 @@ namespace Informatics.MauiTippingSystem.ViewModels
             }
             catch (Exception ex)
             {
-                // Implement more robust error handling
-                MessagingCenter.Send(this, "Error loading products", ex.Message);
+                // Implement error handling
             }
         }
 
-        [Obsolete]
-        private async void ExecuteAddTip()
+        private async Task LoadFarmTipsAsync()
+        {
+            FarmsWithTips.Clear();
+            var farms = await _farmService.GetFarmsAsync();
+            foreach (var farm in farms)
+            {
+                FarmsWithTips.Add(farm);
+            }
+        }
+
+        private async Task ExecuteAddTipAsync()
         {
             if (SelectedOrder != null && TipAmount.HasValue && TipAmount.Value > 0)
             {
                 SelectedOrder.TipAmount = TipAmount;
                 await _orderService.UpdateOrderAsync(SelectedOrder);
-                MessagingCenter.Send(this, "Success", "Tip added successfully");
+                RefreshCommand.Execute(null);
+                // Optionally, refresh the order or farms list here if needed
             }
             else
             {
-                MessagingCenter.Send(this, "Error", "Please select an order and enter a positive tip amount");
+                // Handle error or invalid input
             }
         }
     }
