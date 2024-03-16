@@ -20,7 +20,7 @@
             <Style x:Key="EntryStyle" TargetType="Entry">
                 <Setter Property="Margin" Value="10" />
                 <Setter Property="HeightRequest" Value="35" /> 
-                <Setter Property="WidthRequest" Value="400" />
+                <Setter Property="WidthRequest" Value="300" />
                 <Setter Property="BackgroundColor" Value="{DynamicResource SecondaryBackgroundColor}" />
                 <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" /> 
                 <Setter Property="PlaceholderColor" Value="{DynamicResource PlaceholderTextColor}" />
@@ -78,6 +78,8 @@
 
             <!-- Moved Delete Customer Button Here, Below the Customer List -->
 <Button Text="Delete Customer" Command="{Binding DeleteCustomerCommand}" Style="{StaticResource ButtonStyle}" IsEnabled="{Binding IsCustomerSelected}" />
+<Button Text="Update Customer" Command="{Binding UpdateCustomerCommand}" IsEnabled="{Binding IsCustomerSelected}" />
+
         </StackLayout>
     </ScrollView>
 </ContentPage>

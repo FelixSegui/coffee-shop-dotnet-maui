@@ -21,6 +21,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
         public ObservableCollection<Customer> Customers { get; private set; } = new ObservableCollection<Customer>();
 
         public ICommand RegisterCustomerCommand { get; private set; }
+        public ICommand UpdateCustomerCommand { get; private set; }
         public ICommand ShowAllCustomerCommand { get; private set; }
         public ICommand DeleteCustomerCommand { get; private set; }
         public ICommand SearchCommand => new Command(async () => await PerformSearch(SearchText));
@@ -92,46 +93,47 @@ namespace Informatics.MauiTippingSystem.ViewModels
             RegisterCustomerCommand = new Command(async () => await RegisterCustomerAsync());
             ShowAllCustomerCommand = new Command(async () => await ShowAllCustomersAsync());
             DeleteCustomerCommand = new Command(async () => await DeleteCustomerAsync());
+            UpdateCustomerCommand = new Command(async () => await UpdateCustomerAsync(), () => IsCustomerSelected);
 
             ShowAllCustomersAsync();
         }
 
- private async Task RegisterCustomerAsync()
-{
-    if (!CanRegisterCustomer)
-    {
-        await Application.Current.MainPage.DisplayAlert("Error", "Please fill in all fields!", "OK");
-        return;
-    }
-
-    var newCustomer = new Customer
-    {
-        CustomerId = CustomerId,
-        CustomerName = CustomerName,
-        CustomerEmail = CustomerEmail
-    };
-
-    try
-    {
-        // Assuming SaveCustomerAsync adds the customer to the database and returns the added customer
-        var addedCustomer = await _customerService.SaveCustomerAsync(newCustomer);
-        if (addedCustomer != null)
+        private async Task RegisterCustomerAsync()
         {
-            // Update the UI immediately after adding
-            Customers.Add(addedCustomer);
-            await Application.Current.MainPage.DisplayAlert("Success", "New customer registered successfully!", "OK");
+            if (!CanRegisterCustomer)
+            {
+                await Application.Current.MainPage.DisplayAlert("Error", "Please fill in all fields!", "OK");
+                return;
+            }
 
-            // Optionally, clear the input fields after successful registration
-            CustomerId = 0;
-            CustomerName = string.Empty;
-            CustomerEmail = string.Empty;
+            var newCustomer = new Customer
+            {
+                CustomerId = CustomerId,
+                CustomerName = CustomerName,
+                CustomerEmail = CustomerEmail
+            };
+
+            try
+            {
+                // Assuming SaveCustomerAsync adds the customer to the database and returns the added customer
+                var addedCustomer = await _customerService.SaveCustomerAsync(newCustomer);
+                if (addedCustomer != null)
+                {
+                    // Update the UI immediately after adding
+                    Customers.Add(addedCustomer);
+                    await Application.Current.MainPage.DisplayAlert("Success", "New customer registered successfully!", "OK");
+
+                    // Optionally, clear the input fields after successful registration
+                    CustomerId = 0;
+                    CustomerName = string.Empty;
+                    CustomerEmail = string.Empty;
+                }
+            }
+            catch (Exception ex)
+            {
+                await Application.Current.MainPage.DisplayAlert("Error", "Failed to add new customer. Error: " + ex.Message, "OK");
+            }
         }
-    }
-    catch (Exception ex)
-    {
-        await Application.Current.MainPage.DisplayAlert("Error", "Failed to add new customer. Error: " + ex.Message, "OK");
-    }
-}
 
 
         private async Task ShowAllCustomersAsync()
@@ -168,6 +170,35 @@ namespace Informatics.MauiTippingSystem.ViewModels
             }
         }
 
+        private async Task UpdateCustomerAsync()
+        {
+            if (SelectedCustomer != null)
+            {
+                // Assuming you have a method to update the customer in your CustomerService
+                // and your UI provides a way to edit customer details that are reflected in CustomerName, CustomerId, etc.
+                try
+                {
+                    // Create a customer object with updated details
+                    Customer updatedCustomer = new Customer
+                    {
+                        CustomerId = CustomerId, // Make sure this is the ID of the selected customer you're updating
+                        CustomerName = CustomerName,
+                        CustomerEmail = CustomerEmail
+                    };
+
+                    await _customerService.UpdateCustomerAsync(updatedCustomer);
+                    await Application.Current.MainPage.DisplayAlert("Success", "Customer updated successfully!", "OK");
+
+                    // Refresh the customer list or directly update the list item as needed
+                    await ShowAllCustomersAsync();
+                }
+                catch (Exception ex)
+                {
+                    await Application.Current.MainPage.DisplayAlert("Error", $"Failed to update customer: {ex.Message}", "OK");
+                }
+            }
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
@@ -188,7 +219,6 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 }
             }
         }
-
         public Customer SelectedCustomer
         {
             get => _selectedCustomer;
@@ -197,11 +227,21 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 if (_selectedCustomer != value)
                 {
                     _selectedCustomer = value;
-                    IsCustomerSelected = _selectedCustomer != null;
                     OnPropertyChanged();
+
+                    // Populate entry fields for editing
+                    if (value != null)
+                    {
+                        CustomerId = value.CustomerId;
+                        CustomerName = value.CustomerName;
+                        CustomerEmail = value.CustomerEmail;
+                    }
+
+                    IsCustomerSelected = value != null;
                 }
             }
         }
+
         private async Task PerformSearch(string query)
         {
             var customers = await _customerService.ShowAllCustomersAsync();
