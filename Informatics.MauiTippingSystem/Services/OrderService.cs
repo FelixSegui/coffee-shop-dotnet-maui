@@ -24,7 +24,8 @@ public class OrderService : IOrderService
         var order = await _context.Orders
                                   .AsNoTracking()
                                   .Include(o => o.OrderProducts)
-                                      .ThenInclude(op => op.Product) // Ensure you have a navigation property named 'Product' in your OrderProduct entity
+                                      .ThenInclude(op => op.Product)
+                                        .ThenInclude(p => p.Farm)
                                   .FirstOrDefaultAsync(o => o.OrderId == orderId);
         if (order == null)
         {

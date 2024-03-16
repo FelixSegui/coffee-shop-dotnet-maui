@@ -70,6 +70,20 @@
                     </CollectionView.ItemTemplate>
                 </CollectionView>
             </Frame>
+            <Frame BorderColor="Gray" CornerRadius="5" Padding="10" Margin="0,10,0,0">
+                <CollectionView ItemsSource="{Binding SelectedOrderProducts}" HeightRequest="200">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <StackLayout Orientation="Horizontal">
+                                <Label Text="{Binding ProductName}" WidthRequest="150"/>
+                                <Label Text="{Binding ProductPrice, StringFormat='Cost: {0}'}" WidthRequest="150"/>
+                                <Label Text="{Binding ProductInfo, StringFormat='Coffee Bean: {0}. Hanpicked from the' }"/>
+                                <Label Text="{Binding Farm.FarmName}"/>
+                            </StackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Frame>
         </StackLayout>
     </Grid>
 </ContentPage>
