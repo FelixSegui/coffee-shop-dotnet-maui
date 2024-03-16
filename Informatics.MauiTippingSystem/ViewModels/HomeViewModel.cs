@@ -23,6 +23,23 @@ namespace Informatics.MauiTippingSystem.ViewModels
         public ICommand RegisterCustomerCommand { get; private set; }
         public ICommand ShowAllCustomerCommand { get; private set; }
         public ICommand DeleteCustomerCommand { get; private set; }
+        public ICommand SearchCommand => new Command(async () => await PerformSearch(SearchText));
+
+
+        private string _searchText;
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (_searchText != value)
+                {
+                    _searchText = value;
+                    OnPropertyChanged();
+                    PerformSearch(_searchText).ConfigureAwait(false);
+                }
+            }
+        }
 
 
         public HomeViewModel(CustomerService customerService)
@@ -83,22 +100,22 @@ namespace Informatics.MauiTippingSystem.ViewModels
             }
         }
 
-  private async Task DeleteCustomerAsync()
-{
-    if (SelectedCustomer != null)
-    {
-        try
+        private async Task DeleteCustomerAsync()
         {
-            await _customerService.DeleteCustomerAsync(SelectedCustomer);
-            Customers.Remove(SelectedCustomer);
-            await Application.Current.MainPage.DisplayAlert("Success", "Customer deleted!", "OK");
+            if (SelectedCustomer != null)
+            {
+                try
+                {
+                    await _customerService.DeleteCustomerAsync(SelectedCustomer);
+                    Customers.Remove(SelectedCustomer);
+                    await Application.Current.MainPage.DisplayAlert("Success", "Customer deleted!", "OK");
+                }
+                catch (Exception ex)
+                {
+                    await Application.Current.MainPage.DisplayAlert("Error", $"Failed to delete customer: {ex.Message}", "OK");
+                }
+            }
         }
-        catch (Exception ex)
-        {
-            await Application.Current.MainPage.DisplayAlert("Error", $"Failed to delete customer: {ex.Message}", "OK");
-        }
-    }
-}
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -117,6 +134,20 @@ namespace Informatics.MauiTippingSystem.ViewModels
                     _selectedCustomer = value;
                     OnPropertyChanged();
                 }
+            }
+        }
+        private async Task PerformSearch(string query)
+        {
+            var customers = await _customerService.ShowAllCustomersAsync();
+            if (!string.IsNullOrEmpty(query))
+            {
+                customers = customers.Where(c => c.CustomerName.Contains(query, StringComparison.OrdinalIgnoreCase) || c.CustomerEmail.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+
+            Customers.Clear();
+            foreach (var customer in customers)
+            {
+                Customers.Add(customer);
             }
         }
 

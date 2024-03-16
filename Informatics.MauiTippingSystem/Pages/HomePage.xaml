@@ -5,54 +5,79 @@
     Title="Customer Management"
     xmlns:d="http://xamarin.com/schemas/2014/forms/design"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d"
-    BackgroundColor="Black">
+    mc:Ignorable="d">
 
-  <ContentPage.Resources>
-    <ResourceDictionary>
-        <Style x:Key="EntryStyle" TargetType="Entry">
-            <Setter Property="Margin" Value="10" />
-            <Setter Property="HeightRequest" Value="50" />
-        </Style>
-        <Style x:Key="ButtonStyle" TargetType="Button">
-            <Setter Property="Margin" Value="10" />
-            <Setter Property="HeightRequest" Value="50" />
-            <Setter Property="CornerRadius" Value="10" />
-        </Style>
-    </ResourceDictionary>
-</ContentPage.Resources>
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="PrimaryTextColor">#FFFFFF</Color> 
+            <Color x:Key="SecondaryTextColor">#000000</Color>
+            <Color x:Key="PrimaryBackgroundColor">#FFFFFF</Color>
+            <Color x:Key="SecondaryBackgroundColor">#2C2C2C</Color>
+            <Color x:Key="AccentColor">#007AFF</Color>
+            <Color x:Key="FrameBorderColor">#D0D0D0</Color>
+            <Color x:Key="PlaceholderTextColor">#AAAAAA</Color>
 
+            <Style x:Key="EntryStyle" TargetType="Entry">
+                <Setter Property="Margin" Value="10" />
+                <Setter Property="HeightRequest" Value="35" /> 
+                <Setter Property="WidthRequest" Value="400" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource SecondaryBackgroundColor}" />
+                <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" /> 
+                <Setter Property="PlaceholderColor" Value="{DynamicResource PlaceholderTextColor}" />
+                <Setter Property="HorizontalOptions" Value="Start" />
+            </Style>
+            <Style x:Key="ButtonStyle" TargetType="Button">
+                <Setter Property="Margin" Value="10,0,10,10" />
+                <Setter Property="HeightRequest" Value="30" /> 
+                <Setter Property="WidthRequest" Value="150" /> 
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource AccentColor}" />
+                <Setter Property="TextColor" Value="{DynamicResource SecondaryTextColor}" />
+                <Setter Property="HorizontalOptions" Value="Start" />
+            </Style>
+            <Style x:Key="SearchBarStyle" TargetType="SearchBar">
+                <Setter Property="Margin" Value="10,0,10,10" />
+                <Setter Property="HeightRequest" Value="35" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource SecondaryBackgroundColor}" />
+                <Setter Property="TextColor" Value="{DynamicResource PrimaryTextColor}" />
+                <Setter Property="PlaceholderColor" Value="{DynamicResource PlaceholderTextColor}" />
+                <Setter Property="HorizontalOptions" Value="FillAndExpand" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
 
     <ScrollView>
-        <StackLayout Margin="20">
+        <StackLayout Margin="20" Spacing="15">
             <Label Text="Welcome to the Customer Management System!"
                 HorizontalOptions="Center"
                 FontAttributes="Bold"
-                FontSize="Medium" />
+                FontSize="20"
+                TextColor="{DynamicResource PrimaryTextColor}" />
 
-            <!-- Textfields for customer details with improved styling -->
             <Entry Placeholder="Customer Id" Style="{StaticResource EntryStyle}" x:Name="customerIdEntry" />
             <Entry Placeholder="Customer Name" Style="{StaticResource EntryStyle}" x:Name="customerNameEntry" />
             <Entry Placeholder="Customer Email" Style="{StaticResource EntryStyle}" x:Name="customerEmailEntry" />
 
-            <!-- Buttons with enhanced styling -->
-            <Button Text="Register New Customer" Command="{Binding RegisterCustomerCommand}" />
-            <Button Text="Delete Customer" Command="{Binding DeleteCustomerCommand}" />
+            <Button Text="Register Customer" Command="{Binding RegisterCustomerCommand}" Style="{StaticResource ButtonStyle}" />
 
-            <!-- Customers List with an enhanced look -->
-            <Frame Padding="10" CornerRadius="10" BorderColor="LightGray" Margin="5">
+            <SearchBar Placeholder="Search customers..." Style="{StaticResource SearchBarStyle}" Text="{Binding SearchText}" SearchCommand="{Binding SearchCommand}" />
+
+            <Frame Padding="10" CornerRadius="10" BorderColor="{DynamicResource FrameBorderColor}" Margin="5" BackgroundColor="{DynamicResource SecondaryBackgroundColor}">
                 <CollectionView SelectionMode="Single"
                                 ItemsSource="{Binding Customers}"
                                 SelectedItem="{Binding SelectedCustomer}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <StackLayout Padding="10" Orientation="Horizontal">
-                                <Label Text="{Binding CustomerName}" FontAttributes="Bold" />
+                                <Label Text="{Binding CustomerName}" FontAttributes="Bold" TextColor="{DynamicResource PrimaryTextColor}" />
                             </StackLayout>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                 </CollectionView>
             </Frame>
+
+            <!-- Moved Delete Customer Button Here, Below the Customer List -->
+            <Button Text="Delete Customer" Command="{Binding DeleteCustomerCommand}" Style="{StaticResource ButtonStyle}" />
         </StackLayout>
     </ScrollView>
 </ContentPage>

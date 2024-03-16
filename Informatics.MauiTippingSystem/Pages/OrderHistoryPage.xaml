@@ -4,58 +4,62 @@
              x:Class="Informatics.MauiTippingSystem.Pages.OrderHistoryPage"
              Title="Order History">
 
-    <Grid>
+    <Grid Padding="10">
         <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" /> <!-- Additional row for Farms and Tips -->
+            <RowDefinition Height="Auto"/> <!-- For Order Details and Farms List -->
+            <RowDefinition Height="*"/> <!-- For Products List -->
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="*"/> <!-- For Orders List -->
+            <ColumnDefinition Width="2*"/> <!-- For Order Details, Farms List, and Products List -->
         </Grid.ColumnDefinitions>
 
-        <!-- List of Orders -->
-        <CollectionView x:Name="OrdersList"
+        <!-- List of Orders spanning entire left side -->
+        <CollectionView Grid.Column="0"
+                        Grid.Row="0"
+                        Grid.RowSpan="2" 
                         ItemsSource="{Binding Orders}"
                         SelectedItem="{Binding SelectedOrder}"
                         SelectionMode="Single"
-                        VerticalOptions="FillAndExpand"
-                        ItemsUpdatingScrollMode="KeepItemsInView"
-                        Grid.Column="0"
-                        Grid.RowSpan="2">
+                        VerticalOptions="FillAndExpand">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Grid Padding="10" RowDefinitions="Auto,Auto,Auto">
-                        <Label Grid.Row="0"
-                               Text="{Binding OrderId}"
-                               FontAttributes="Bold"
-                               HorizontalOptions="Start" />
-                        <Label Grid.Row="1"
-                               Text="{Binding TipAmount, StringFormat='Tip: {0:C}'}"
-                               HorizontalOptions="Start" />
+                    <Grid Padding="10" RowDefinitions="Auto, Auto, Auto">
+                        <Label Text="{Binding OrderId}" FontAttributes="Bold"/>
+                        <Label Text="{Binding TipAmount, StringFormat='Tip: {0:C}'}"/>
                     </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <!-- Order Details and Tip Section -->
-        <StackLayout Grid.Column="1" Padding="10" Grid.Row="0">
-            <Label Text="Order Details" FontSize="Large" HorizontalOptions="Center" />
-            <Label Text="{Binding SelectedOrder.TipAmount, StringFormat='Tip: {0:C}'}"/>
-            <Entry Placeholder="Enter Tip Amount" Text="{Binding TipAmount}" Keyboard="Numeric" />
-            <Button Text="Add Tip" Command="{Binding AddTipCommand}" />
-            <Label Text="{Binding StatusMessage}" TextColor="Red" />
+        <!-- StackLayout for Order Details and Tip Section + Farms List with Total Tips -->
+        <StackLayout Grid.Column="1" Grid.Row="0" Orientation="Vertical">
+            <!-- Order Details and Tip Section -->
+            <StackLayout>
+                <Label Text="Order Details" FontSize="Large" HorizontalOptions="Center" />
+                <Label Text="{Binding SelectedOrder.TipAmount, StringFormat='Tip: {0:C}'}"/>
+                <Entry Placeholder="Enter Tip Amount" Text="{Binding TipAmount}" Keyboard="Numeric"/>
+                <Button Text="Add Tip" Command="{Binding AddTipCommand}"/>
+                <Label Text="{Binding StatusMessage}" TextColor="Red"/>
+            </StackLayout>
+            
+            <!-- Farms List with Total Tips Section -->
+            <CollectionView ItemsSource="{Binding FarmsWithTips}" HeightRequest="200">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <StackLayout Orientation="Horizontal">
+                            <Label Text="{Binding FarmName}" WidthRequest="150"/>
+                            <Label Text="{Binding TotalTip, StringFormat='Total Tip: {0:C}'}"/>
+                        </StackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
         </StackLayout>
 
         <!-- Product List CollectionView -->
-        <CollectionView x:Name="ProductsList"
+        <CollectionView Grid.Column="1" Grid.Row="1"
                         ItemsSource="{Binding SelectedOrderProducts}"
-                        Grid.Column="1"
-                        Grid.Row="1"
-                        HeightRequest="200" 
-                        HorizontalOptions="FillAndExpand"
-                        VerticalOptions="End">
+                        VerticalOptions="FillAndExpand">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <StackLayout>
@@ -65,26 +69,5 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-
-        <!-- Farms List with Total Tips Section -->
-        <StackLayout Grid.Column="0"
-                     Grid.Row="2"
-                     Grid.ColumnSpan="2"
-                     Padding="10">
-            <Label Text="Farms and Total Tips" FontSize="Large" HorizontalOptions="Center"/>
-            <CollectionView ItemsSource="{Binding FarmsWithTips}"
-                            HeightRequest="200" 
-                            HorizontalOptions="FillAndExpand"
-                            VerticalOptions="FillAndExpand">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <StackLayout Orientation="Horizontal" Padding="10">
-                            <Label Text="{Binding FarmName}" WidthRequest="150" />
-                            <Label Text="{Binding TotalTip, StringFormat='Total Tip: {0:C}'}" />
-                        </StackLayout>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </StackLayout>
     </Grid>
 </ContentPage>
