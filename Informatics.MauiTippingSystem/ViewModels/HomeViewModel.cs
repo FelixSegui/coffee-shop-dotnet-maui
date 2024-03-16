@@ -96,35 +96,43 @@ namespace Informatics.MauiTippingSystem.ViewModels
             ShowAllCustomersAsync();
         }
 
-        private async Task RegisterCustomerAsync()
+ private async Task RegisterCustomerAsync()
+{
+    if (!CanRegisterCustomer)
+    {
+        await Application.Current.MainPage.DisplayAlert("Error", "Please fill in all fields!", "OK");
+        return;
+    }
+
+    var newCustomer = new Customer
+    {
+        CustomerId = CustomerId,
+        CustomerName = CustomerName,
+        CustomerEmail = CustomerEmail
+    };
+
+    try
+    {
+        // Assuming SaveCustomerAsync adds the customer to the database and returns the added customer
+        var addedCustomer = await _customerService.SaveCustomerAsync(newCustomer);
+        if (addedCustomer != null)
         {
-            // ---- CHANGED IF BELOW TO WORK ----
-            if (CustomerId != 0 && !string.IsNullOrEmpty(CustomerName) && !string.IsNullOrEmpty(CustomerEmail))
-            {
-                Customer newCustomer = new Customer
-                {
-                    CustomerId = CustomerId,
-                    CustomerName = CustomerName,
-                    CustomerEmail = CustomerEmail
-                };
+            // Update the UI immediately after adding
+            Customers.Add(addedCustomer);
+            await Application.Current.MainPage.DisplayAlert("Success", "New customer registered successfully!", "OK");
 
-                try
-                {
-                    await _customerService.SaveCustomerAsync(newCustomer);
-                    await Application.Current.MainPage.DisplayAlert("Success", "New customer registered successfully!", "OK");
-                }
-                catch (Exception ex)
-                {
-                    await Application.Current.MainPage.DisplayAlert("Error", "Failed adding new customer", "OK");
-                }
-                // ---- ADDED BELOW ----
-            }
-            else
-            {
-                await Application.Current.MainPage.DisplayAlert("Error", "Please fill in both customer email and name!", "OK");
-            }
-
+            // Optionally, clear the input fields after successful registration
+            CustomerId = 0;
+            CustomerName = string.Empty;
+            CustomerEmail = string.Empty;
         }
+    }
+    catch (Exception ex)
+    {
+        await Application.Current.MainPage.DisplayAlert("Error", "Failed to add new customer. Error: " + ex.Message, "OK");
+    }
+}
+
 
         private async Task ShowAllCustomersAsync()
         {
