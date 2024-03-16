@@ -11,6 +11,8 @@ namespace Informatics.MauiTippingSystem.Services.Contracts
         Task<Order> UpdateOrderAsync(Order order);
         Task<Order> DeleteOrderAsync(int orderId);
         Task CalculateAndUpdateTipsPerFarmAsync(int orderId);
+        Task<IEnumerable<Order>> GetOrdersByCustomerIdAsync(int customerId);
+        
 
     }
 }

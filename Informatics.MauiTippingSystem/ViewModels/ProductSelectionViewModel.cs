@@ -196,7 +196,14 @@ namespace Informatics.MauiTippingSystem.ViewModels
 
                     // Assuming SaveOrderProductAsync properly adds and saves OrderProduct entities
                     await _orderProductService.SaveOrderProductAsync(orderProduct);
+
                 }
+
+                if (SelectedCustomer.Orders == null)
+                {
+                    SelectedCustomer.Orders = new ObservableCollection<Order>();
+                }
+                SelectedCustomer.Orders.Add(savedOrder);
 
                 MessagingCenter.Send(this, "ShowSuccessMessage", "Order successfully executed.");
                 ClearSelections();

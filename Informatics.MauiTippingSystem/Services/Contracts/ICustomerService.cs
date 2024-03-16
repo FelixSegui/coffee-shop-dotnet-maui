@@ -10,4 +10,5 @@ public interface ICustomerService
     Task<Customer> SaveCustomerAsync(Customer customer);
     Task<Customer> UpdateCustomerAsync(Customer customer);
     Task<Customer> DeleteCustomerAsync(Customer customer);
+    Task<IEnumerable<Customer>> GetCustomersAsync();
 }

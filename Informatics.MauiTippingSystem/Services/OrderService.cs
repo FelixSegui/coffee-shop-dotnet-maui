@@ -64,6 +64,14 @@ public class OrderService : IOrderService
         return order;
     }
 
+    public async Task<IEnumerable<Order>> GetOrdersByCustomerIdAsync(int customerId)
+    {
+        return await _context.Orders
+                             .Where(o => o.CustomerId == customerId)
+                             .ToListAsync();
+    }
+
+
     public async Task CalculateAndUpdateTipsPerFarmAsync(int orderId)
     {
         var order = await _context.Orders

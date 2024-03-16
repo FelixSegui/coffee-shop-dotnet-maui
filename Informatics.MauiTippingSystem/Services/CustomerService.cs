@@ -12,13 +12,10 @@ public class CustomerService : ICustomerService
 {
     private readonly TippingSystemContext _context;
 
-
     public CustomerService(TippingSystemContext context)
     {
         _context = context;
     }
-
-
 
     public async Task<Customer> GetCustomerByIdAsync(int customerId)
     {
@@ -30,10 +27,8 @@ public class CustomerService : ICustomerService
         return customer;
     }
 
-
     public async Task<Customer> SaveCustomerAsync(Customer customer)
     {
-
         _context.Customers.Add(customer);
         await _context.SaveChangesAsync();
         return customer;
@@ -44,24 +39,22 @@ public class CustomerService : ICustomerService
         // Attempt to retrieve the existing customer to ensure it exists.
         var existingCustomer = await _context.Customers
                                              .FirstOrDefaultAsync(c => c.CustomerId == customer.CustomerId);
-
         if (existingCustomer == null)
         {
             throw new NotFoundException($"Customer with Id {customer.CustomerId} not found.");
         }
-
         // Copy the updated values to the existing entity.
         _context.Entry(existingCustomer).CurrentValues.SetValues(customer);
-
-
         {
             await _context.SaveChangesAsync();
         }
-
-
         return existingCustomer;
     }
 
+    public async Task<IEnumerable<Customer>> GetCustomersAsync()
+    {
+        return await _context.Customers.ToListAsync();
+    }
 
     public async Task<Customer> DeleteCustomerAsync(Customer customer)
     {
@@ -69,7 +62,6 @@ public class CustomerService : ICustomerService
         {
             throw new ArgumentNullException(nameof(customer));
         }
-
         _context.Customers.Remove(customer);
         await _context.SaveChangesAsync();
         return customer;
@@ -80,9 +72,4 @@ public class CustomerService : ICustomerService
         await Task.Delay(100);
         return await _context.Customers.ToListAsync();
     }
-
-
-
-
-
 }

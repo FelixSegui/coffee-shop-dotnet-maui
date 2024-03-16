@@ -17,6 +17,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
         public ObservableCollection<Order> Orders { get; } = new ObservableCollection<Order>();
         public ObservableCollection<Product> SelectedOrderProducts { get; } = new ObservableCollection<Product>();
         public ObservableCollection<Farm> FarmsWithTips { get; } = new ObservableCollection<Farm>();
+        public ObservableCollection<Customer> Customers { get; } = new ObservableCollection<Customer>();
 
         public ICommand RefreshCommand { get; private set; }
         public ICommand OrderSelectedCommand { get; private set; }
@@ -36,6 +37,20 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 }
             }
         }
+        private Customer _selectedCustomer;
+        public Customer SelectedCustomer
+        {
+            get => _selectedCustomer;
+            set
+            {
+                if (_selectedCustomer != value)
+                {
+                    _selectedCustomer = value;
+                    OnPropertyChanged();
+                    FilterOrdersBySelectedCustomer();
+                }
+            }
+        }
 
         private decimal? _tipAmount;
         public decimal? TipAmount
@@ -48,14 +63,16 @@ namespace Informatics.MauiTippingSystem.ViewModels
             }
         }
 
-        public OrderHistoryViewModel(IOrderService orderService, IFarmService farmService)
+        public OrderHistoryViewModel(IOrderService orderService, IFarmService farmService, ICustomerService customerService)
         {
             _orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
             _farmService = farmService ?? throw new ArgumentNullException(nameof(farmService));
+            _customerService = customerService ?? throw new ArgumentNullException(nameof(customerService));
 
             RefreshCommand = new Command(async () => await InitializeAsync());
             OrderSelectedCommand = new Command<Order>(async (order) => await LoadProductsForOrderAsync(order));
             AddTipCommand = new Command(async () => await ExecuteAddTipAsync());
+            
 
             InitializeAsync().ConfigureAwait(false);
         }
@@ -63,10 +80,44 @@ namespace Informatics.MauiTippingSystem.ViewModels
         public async Task InitializeAsync()
         {
             await LoadOrdersAsync();
+            await LoadCustomersAsync(); // Ensure this is called to populate the customers list
             await LoadFarmTipsAsync();
             if (SelectedOrder != null)
             {
                 await LoadProductsForOrderAsync(SelectedOrder);
+            }
+        }
+         private async Task LoadOrdersAsync()
+        {
+            try
+            {
+                var orders = await _orderService.GetOrdersAsync();
+                Orders.Clear();
+                foreach (var order in orders)
+                {
+                    Orders.Add(order);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Implement error handling
+            }
+        }
+
+        private async Task LoadCustomersAsync()
+        {
+            try
+            {
+                var customers = await _customerService.GetCustomersAsync();
+                Customers.Clear();
+                foreach (var customer in customers)
+                {
+                    Customers.Add(customer);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Implement error handling
             }
         }
 
@@ -88,24 +139,29 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 // Implement error handling
             }
         }
-
-        private async Task LoadOrdersAsync()
+        private async void FilterOrdersBySelectedCustomer()
         {
-            try
+            if (SelectedCustomer != null)
             {
-                var orders = await _orderService.GetOrdersAsync();
+                var filteredOrders = await _orderService.GetOrdersByCustomerIdAsync(SelectedCustomer.CustomerId);
                 Orders.Clear();
-                foreach (var order in orders)
+                foreach (var order in filteredOrders)
                 {
                     Orders.Add(order);
                 }
             }
-            catch (Exception ex)
+            else
             {
-                // Implement error handling
+                // Optionally handle the case when no customer is selected
+                // For example, clear the orders list or show all orders
+                Orders.Clear();
+                // Or call a method to load all orders
             }
         }
 
+
+
+       
         private async Task LoadFarmTipsAsync()
         {
             FarmsWithTips.Clear();
