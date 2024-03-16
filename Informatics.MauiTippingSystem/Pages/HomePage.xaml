@@ -54,9 +54,9 @@
                 FontSize="20"
                 TextColor="{DynamicResource PrimaryTextColor}" />
 
-            <Entry Placeholder="Customer Id" Style="{StaticResource EntryStyle}" x:Name="customerIdEntry" />
-            <Entry Placeholder="Customer Name" Style="{StaticResource EntryStyle}" x:Name="customerNameEntry" />
-            <Entry Placeholder="Customer Email" Style="{StaticResource EntryStyle}" x:Name="customerEmailEntry" />
+                <Entry Placeholder="Customer Id" Text="{Binding CustomerId, Mode=TwoWay}" Keyboard="Numeric"/>
+                <Entry Placeholder="Customer Name" Text="{Binding CustomerName, Mode=TwoWay}"/>
+                <Entry Placeholder="Customer Email" Text="{Binding CustomerEmail, Mode=TwoWay}"/>
 
             <Button Text="Register Customer" Command="{Binding RegisterCustomerCommand}" Style="{StaticResource ButtonStyle}" />
 
@@ -77,7 +77,7 @@
             </Frame>
 
             <!-- Moved Delete Customer Button Here, Below the Customer List -->
-            <Button Text="Delete Customer" Command="{Binding DeleteCustomerCommand}" Style="{StaticResource ButtonStyle}" />
+<Button Text="Delete Customer" Command="{Binding DeleteCustomerCommand}" Style="{StaticResource ButtonStyle}" IsEnabled="{Binding IsCustomerSelected}" />
         </StackLayout>
     </ScrollView>
 </ContentPage>

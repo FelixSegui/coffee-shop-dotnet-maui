@@ -14,17 +14,16 @@ namespace Informatics.MauiTippingSystem.ViewModels
     {
         private readonly CustomerService _customerService;
         private Customer _selectedCustomer;
-        public ObservableCollection<Customer> Customers { get; private set; } = new ObservableCollection<Customer>();
+        private int _customerId;
+        private string _customerName;
+        private string _customerEmail;
 
-        public int CustomerId { get; set; }
-        public string CustomerName { get; set; }
-        public string CustomerEmail { get; set; }
+        public ObservableCollection<Customer> Customers { get; private set; } = new ObservableCollection<Customer>();
 
         public ICommand RegisterCustomerCommand { get; private set; }
         public ICommand ShowAllCustomerCommand { get; private set; }
         public ICommand DeleteCustomerCommand { get; private set; }
         public ICommand SearchCommand => new Command(async () => await PerformSearch(SearchText));
-
 
         private string _searchText;
         public string SearchText
@@ -40,8 +39,52 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 }
             }
         }
-
-
+        public int CustomerId
+        {
+            get => _customerId;
+            set
+            {
+                if (_customerId != value)
+                {
+                    _customerId = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(CanRegisterCustomer));
+                    (RegisterCustomerCommand as Command)?.ChangeCanExecute();
+                }
+            }
+        }
+        public string CustomerName
+        {
+            get => _customerName;
+            set
+            {
+                if (_customerName != value)
+                {
+                    _customerName = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(CanRegisterCustomer));
+                    (RegisterCustomerCommand as Command)?.ChangeCanExecute();
+                }
+            }
+        }
+        public string CustomerEmail
+        {
+            get => _customerEmail;
+            set
+            {
+                if (_customerEmail != value)
+                {
+                    _customerEmail = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(CanRegisterCustomer));
+                    (RegisterCustomerCommand as Command)?.ChangeCanExecute();
+                }
+            }
+        }
+        public bool CanRegisterCustomer
+        {
+            get { return CustomerId > 0 && !string.IsNullOrWhiteSpace(CustomerName) && !string.IsNullOrWhiteSpace(CustomerEmail); }
+        }
         public HomeViewModel(CustomerService customerService)
         {
             _customerService = customerService ?? throw new ArgumentNullException(nameof(customerService));
@@ -124,6 +167,20 @@ namespace Informatics.MauiTippingSystem.ViewModels
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
+        private bool _isCustomerSelected;
+        public bool IsCustomerSelected
+        {
+            get => _isCustomerSelected;
+            set
+            {
+                if (_isCustomerSelected != value)
+                {
+                    _isCustomerSelected = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         public Customer SelectedCustomer
         {
             get => _selectedCustomer;
@@ -132,6 +189,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 if (_selectedCustomer != value)
                 {
                     _selectedCustomer = value;
+                    IsCustomerSelected = _selectedCustomer != null;
                     OnPropertyChanged();
                 }
             }
