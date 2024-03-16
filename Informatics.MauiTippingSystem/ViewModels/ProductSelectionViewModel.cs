@@ -160,7 +160,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 Console.WriteLine($"Error loading resellers: {ex.Message}");
             }
         }
-        
+
         private async void ExecuteOrder()
         {
             if (SelectedCustomer == null || SelectedReseller == null || SelectedProducts.Count == 0)
@@ -168,17 +168,36 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 MessagingCenter.Send(this, "ShowErrorMessage", "Please select a customer, a reseller, and at least one product.");
                 return;
             }
+
+            // Create a new Order with only ID properties set for Customer and Reseller
             var newOrder = new Order
             {
-                Customer = SelectedCustomer,
-                Reseller = SelectedReseller,
+                Customer = SelectedCustomer, // Ensure SelectedCustomer is a loaded entity
+                Reseller = SelectedReseller, // Ensure SelectedReseller is a loaded entity
                 CustomerId = SelectedCustomer.CustomerId,
                 ResellerId = SelectedReseller.ResellerId,
                 TipAmount = null,
             };
+
+
             try
             {
-                await _orderService.SaveOrderAsync(newOrder);
+                // Save the new Order to the database
+                var savedOrder = await _orderService.SaveOrderAsync(newOrder);
+
+                // Create and save OrderProduct entries for each selected product
+                foreach (var product in SelectedProducts)
+                {
+                    var orderProduct = new OrderProduct
+                    {
+                        OrderId = savedOrder.OrderId,
+                        ProductId = product.ProductId,
+                    };
+
+                    // Assuming SaveOrderProductAsync properly adds and saves OrderProduct entities
+                    await _orderProductService.SaveOrderProductAsync(orderProduct);
+                }
+
                 MessagingCenter.Send(this, "ShowSuccessMessage", "Order successfully executed.");
                 ClearSelections();
             }
@@ -186,17 +205,9 @@ namespace Informatics.MauiTippingSystem.ViewModels
             {
                 MessagingCenter.Send(this, "ShowErrorMessage", $"Error executing order: {ex.Message}");
             }
-            foreach (var product in SelectedProducts)
-            {
-                var orderProduct = new OrderProduct
-                {
-                    Order = newOrder,
-                    Product = product,
-                };
-                newOrder.OrderProducts.Add(orderProduct);
-                product.OrderProducts.Add(orderProduct);
-            }
         }
+
+
     }
 }
 

@@ -17,22 +17,30 @@ public class TippingSystemContext : DbContext
     public TippingSystemContext(DbContextOptions<TippingSystemContext> options) : base(options) { }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
+{
+    base.OnModelCreating(modelBuilder);
 
-        // Configure the many-to-many relationship
-        modelBuilder.Entity<OrderProduct>()
-            .HasKey(op => new { op.OrderId, op.ProductId });
+    // Explicitly specify the table name to match your database schema
+    modelBuilder.Entity<OrderProduct>().ToTable("OrderProduct");
 
-        modelBuilder.Entity<OrderProduct>()
-            .HasOne(op => op.Order)
-            .WithMany(o => o.OrderProducts)
-            .HasForeignKey(op => op.OrderId);
+    // Configure the many-to-many relationship
+    modelBuilder.Entity<OrderProduct>()
+        .HasKey(op => new { op.OrderId, op.ProductId });
 
-        modelBuilder.Entity<OrderProduct>()
-            .HasOne(op => op.Product)
-            .WithMany(p => p.OrderProducts)
-            .HasForeignKey(op => op.ProductId);
+    modelBuilder.Entity<OrderProduct>()
+        .HasOne(op => op.Order)
+        .WithMany(o => o.OrderProducts)
+        .HasForeignKey(op => op.OrderId);
 
-    }
+    modelBuilder.Entity<OrderProduct>()
+        .HasOne(op => op.Product)
+        .WithMany(p => p.OrderProducts)
+        .HasForeignKey(op => op.ProductId);
+
+    // If you have other entities with potentially mismatching table names,
+    // you can specify their table names in a similar fashion:
+    // modelBuilder.Entity<AnotherEntity>().ToTable("ActualTableName");
 }
+}
+
+

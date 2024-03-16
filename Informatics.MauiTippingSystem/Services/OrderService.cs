@@ -69,7 +69,7 @@ public class OrderService : IOrderService
         var order = await _context.Orders
                                   .Include(o => o.OrderProducts)
                                       .ThenInclude(op => op.Product)
-                                          .ThenInclude(p => p.Farm) 
+                                          .ThenInclude(p => p.Farm)
                                   .FirstOrDefaultAsync(o => o.OrderId == orderId);
 
         if (order == null || !order.TipAmount.HasValue)
@@ -94,13 +94,18 @@ public class OrderService : IOrderService
             }
         }
         // Update the total tips for each farm
+        var involvedFarmIds = tipsPerFarm.Keys.ToList();
+        var involvedFarms = await _context.Farms
+                                          .Where(f => involvedFarmIds.Contains(f.FarmId))
+                                          .ToDictionaryAsync(f => f.FarmId, f => f);
+
+        // Update the farms
         foreach (var farmTip in tipsPerFarm)
         {
-            var farm = await _context.Farms.FindAsync(farmTip.Key);
-            if (farm != null)
+            if (involvedFarms.TryGetValue(farmTip.Key, out var farm))
             {
                 farm.TotalTip = (farm.TotalTip ?? 0) + farmTip.Value;
-                _context.Farms.Update(farm);
+                _context.Farms.Update(farm); // This line is technically optional with EF tracking
             }
         }
         await _context.SaveChangesAsync();

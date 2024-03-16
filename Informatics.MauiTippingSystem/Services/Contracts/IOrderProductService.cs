@@ -6,6 +6,7 @@ namespace Informatics.MauiTippingSystem.Services.Contracts
 {
     public interface IOrderProductService
     {
-        Task<OrderProduct> AddOrderProductAsync(OrderProduct orderProduct);
+        Task<OrderProduct> SaveOrderProductAsync(OrderProduct orderProduct);
+        Task<IEnumerable<OrderProduct>> GetOrderProductsByOrderIdAsync(int orderId);
     }
 }

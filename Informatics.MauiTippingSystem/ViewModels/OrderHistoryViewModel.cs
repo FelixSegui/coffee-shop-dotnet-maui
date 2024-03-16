@@ -64,7 +64,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
         {
             await LoadOrdersAsync();
             await LoadFarmTipsAsync();
-            if(SelectedOrder != null)
+            if (SelectedOrder != null)
             {
                 await LoadProductsForOrderAsync(SelectedOrder);
             }
@@ -122,13 +122,19 @@ namespace Informatics.MauiTippingSystem.ViewModels
             {
                 SelectedOrder.TipAmount = TipAmount;
                 await _orderService.UpdateOrderAsync(SelectedOrder);
+
+                // After updating the order, distribute the tip among the farms.
+                await _orderService.CalculateAndUpdateTipsPerFarmAsync(SelectedOrder.OrderId);
+
+                // Refresh data to reflect the updated tips
                 RefreshCommand.Execute(null);
-                // Optionally, refresh the order or farms list here if needed
+                // Assuming RefreshCommand internally calls LoadFarmTipsAsync and LoadOrdersAsync or equivalent methods to refresh the UI.
             }
             else
             {
                 // Handle error or invalid input
             }
         }
+
     }
 }
