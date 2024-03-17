@@ -154,9 +154,6 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 // Or call a method to load all orders
             }
         }
-
-
-
        
         private async Task LoadFarmTipsAsync()
         {

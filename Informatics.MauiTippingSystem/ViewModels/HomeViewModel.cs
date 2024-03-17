@@ -24,7 +24,29 @@ namespace Informatics.MauiTippingSystem.ViewModels
         public ICommand UpdateCustomerCommand { get; private set; }
         public ICommand ShowAllCustomerCommand { get; private set; }
         public ICommand DeleteCustomerCommand { get; private set; }
-        public ICommand SearchCommand => new Command(async () => await PerformSearch(SearchText));
+
+        public Customer SelectedCustomer
+        {
+            get => _selectedCustomer;
+            set
+            {
+                if (_selectedCustomer != value)
+                {
+                    _selectedCustomer = value;
+                    OnPropertyChanged();
+
+                    // Populate entry fields for editing
+                    if (value != null)
+                    {
+                        CustomerId = value.CustomerId;
+                        CustomerName = value.CustomerName;
+                        CustomerEmail = value.CustomerEmail;
+                    }
+
+                    IsCustomerSelected = value != null;
+                }
+            }
+        }
 
         private string _searchText;
         public string SearchText
@@ -175,19 +197,17 @@ namespace Informatics.MauiTippingSystem.ViewModels
             {
                 try
                 {
-                    // Create a customer object with updated details
                     Customer updatedCustomer = new Customer
                     {
-                        CustomerId = SelectedCustomer.CustomerId, // Include the CustomerId!
+                        CustomerId = SelectedCustomer.CustomerId,
                         CustomerName = CustomerName,
                         CustomerEmail = CustomerEmail
                     };
 
                     await _customerService.UpdateCustomerAsync(updatedCustomer);
+                    await ShowAllCustomersAsync();
                     await Application.Current.MainPage.DisplayAlert("Success", "Customer updated successfully!", "OK");
 
-                    // Refresh the customer list or directly update the list item as needed
-                    await ShowAllCustomersAsync();
                 }
                 catch (Exception ex)
                 {
@@ -216,28 +236,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 }
             }
         }
-        public Customer SelectedCustomer
-        {
-            get => _selectedCustomer;
-            set
-            {
-                if (_selectedCustomer != value)
-                {
-                    _selectedCustomer = value;
-                    OnPropertyChanged();
 
-                    // Populate entry fields for editing
-                    if (value != null)
-                    {
-                        CustomerId = value.CustomerId;
-                        CustomerName = value.CustomerName;
-                        CustomerEmail = value.CustomerEmail;
-                    }
-
-                    IsCustomerSelected = value != null;
-                }
-            }
-        }
 
         private async Task PerformSearch(string query)
         {
