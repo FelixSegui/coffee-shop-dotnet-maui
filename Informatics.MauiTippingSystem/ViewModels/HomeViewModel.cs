@@ -178,6 +178,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
                     // Create a customer object with updated details
                     Customer updatedCustomer = new Customer
                     {
+                        CustomerId = SelectedCustomer.CustomerId, // Include the CustomerId!
                         CustomerName = CustomerName,
                         CustomerEmail = CustomerEmail
                     };
