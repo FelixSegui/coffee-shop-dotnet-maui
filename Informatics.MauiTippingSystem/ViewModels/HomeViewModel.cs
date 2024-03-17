@@ -84,8 +84,9 @@ namespace Informatics.MauiTippingSystem.ViewModels
         }
         public bool CanRegisterCustomer
         {
-            get { return CustomerId > 0 && !string.IsNullOrWhiteSpace(CustomerName) && !string.IsNullOrWhiteSpace(CustomerEmail); }
+            get { return !string.IsNullOrWhiteSpace(CustomerName) && !string.IsNullOrWhiteSpace(CustomerEmail); }
         }
+
         public HomeViewModel(CustomerService customerService)
         {
             _customerService = customerService ?? throw new ArgumentNullException(nameof(customerService));
@@ -108,7 +109,6 @@ namespace Informatics.MauiTippingSystem.ViewModels
 
             var newCustomer = new Customer
             {
-                CustomerId = CustomerId,
                 CustomerName = CustomerName,
                 CustomerEmail = CustomerEmail
             };
@@ -124,7 +124,6 @@ namespace Informatics.MauiTippingSystem.ViewModels
                     await Application.Current.MainPage.DisplayAlert("Success", "New customer registered successfully!", "OK");
 
                     // Optionally, clear the input fields after successful registration
-                    CustomerId = 0;
                     CustomerName = string.Empty;
                     CustomerEmail = string.Empty;
                 }
@@ -174,14 +173,11 @@ namespace Informatics.MauiTippingSystem.ViewModels
         {
             if (SelectedCustomer != null)
             {
-                // Assuming you have a method to update the customer in your CustomerService
-                // and your UI provides a way to edit customer details that are reflected in CustomerName, CustomerId, etc.
                 try
                 {
                     // Create a customer object with updated details
                     Customer updatedCustomer = new Customer
                     {
-                        CustomerId = CustomerId, // Make sure this is the ID of the selected customer you're updating
                         CustomerName = CustomerName,
                         CustomerEmail = CustomerEmail
                     };

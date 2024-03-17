@@ -54,7 +54,6 @@
                 FontSize="20"
                 TextColor="{DynamicResource PrimaryTextColor}" />
 
-                <Entry Placeholder="Customer Id" Text="{Binding CustomerId, Mode=TwoWay}" Keyboard="Numeric"/>
                 <Entry Placeholder="Customer Name" Text="{Binding CustomerName, Mode=TwoWay}"/>
                 <Entry Placeholder="Customer Email" Text="{Binding CustomerEmail, Mode=TwoWay}"/>
 
