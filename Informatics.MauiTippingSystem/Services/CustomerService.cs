@@ -17,6 +17,11 @@ public class CustomerService : ICustomerService
         _context = context;
     }
 
+   public async Task<bool> CustomerHasOrdersAsync(Customer customer)
+        {
+            return await _context.Orders.AnyAsync(o => o.CustomerId == customer.CustomerId);
+        }
+   
     public async Task<Customer> GetCustomerByIdAsync(int customerId)
     {
         var customer = await _context.Customers.FindAsync(customerId);

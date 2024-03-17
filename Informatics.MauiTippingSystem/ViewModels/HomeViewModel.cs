@@ -6,6 +6,8 @@ using Informatics.MauiTippingSystem.Models;
 using Informatics.MauiTippingSystem.Services;
 using Informatics.MauiTippingSystem.Services.Contracts;
 using System.ComponentModel;
+using Microsoft.Data.SqlClient;
+
 
 
 namespace Informatics.MauiTippingSystem.ViewModels
@@ -158,13 +160,34 @@ namespace Informatics.MauiTippingSystem.ViewModels
             {
                 try
                 {
-                    await _customerService.DeleteCustomerAsync(SelectedCustomer);
-                    Customers.Remove(SelectedCustomer);
-                    await Application.Current.MainPage.DisplayAlert("Success", "Customer deleted!", "OK");
+                    // Check if the selected customer has associated orders
+                    bool hasAssociatedOrders = await _customerService.CustomerHasOrdersAsync(SelectedCustomer);
+
+                    if (hasAssociatedOrders)
+                    {
+                        // Display an alert indicating that the customer cannot be deleted due to associated orders
+                        await Application.Current.MainPage.DisplayAlert("Error", "Customer cannot be deleted because they have associated orders", "OK");
+                    }
+                    else
+                    {
+                        // Proceed with deleting the customer if there are no associated orders
+                        await _customerService.DeleteCustomerAsync(SelectedCustomer);
+                        Customers.Remove(SelectedCustomer);
+                        await Application.Current.MainPage.DisplayAlert("Success", "Customer deleted!", "OK");
+                    }
                 }
                 catch (Exception ex)
                 {
-                    await Application.Current.MainPage.DisplayAlert("Error", $"Failed to delete customer: {ex.Message}", "OK");
+                    string errorMessage = "Failed to delete customer: An error occurred.";
+                    if (ex.InnerException is Microsoft.Data.SqlClient.SqlException sqlEx && sqlEx.Number == 547)
+                    {
+                        errorMessage += $" Details: {ex.InnerException.Message}";
+                    }
+                    else if (ex.InnerException != null)
+                    {
+                        errorMessage += $" Inner Exception: {ex.InnerException.Message}";
+                    }
+                    await Application.Current.MainPage.DisplayAlert("Error", errorMessage, "OK");
                 }
             }
         }
@@ -191,7 +214,7 @@ namespace Informatics.MauiTippingSystem.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    await Application.Current.MainPage.DisplayAlert("Error", $"Failed to update customer: {ex.Message}", "OK");
+                    await Application.Current.MainPage.DisplayAlert("Error", $"a change must be made in the name or email field in order to update: {ex.Message}", "OK");
                 }
             }
         }
